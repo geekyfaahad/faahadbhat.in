@@ -8,6 +8,7 @@ import { EmailIcon } from './icons/EmailIcon';
 import { BlogIcon } from './icons/BlogIcon';
 import { LocationIcon } from './icons/LocationIcon';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const DEVICON = (path) =>
   `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${path}.svg`;
@@ -51,7 +52,7 @@ const TECH_STACK_ROWS = [
     title: 'AI / APIs',
     items: [
       { label: 'OpenAI', src: 'https://openai.com/favicon.ico' },
-      { label: 'Gemini', src: SI('googlegemini', '8E75FF') },
+      { label: 'Gemini', src: 'https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg' },
       {
         label: 'RAG Systems',
         src: SI('langchain', 'FFFFFF'),
@@ -211,36 +212,72 @@ export const HomePage = () => {
                 </div>
               </div> */}
 
-              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-4 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
-                <h3 className="text-sm font-semibold text-white mb-1">Bill Book</h3>
-                <p className="text-xs text-gray-400 mb-2">Invoice and cash memo system</p>
-                <p className="text-xs text-gray-300 mb-2">React • Vite • TypeScript • Tailwind • Zustand</p>
-                <p className="text-xs text-gray-400 mb-3">Invoices, dashboard, customers and line items, tax/discount, print-ready layouts, local persistence</p>
-                <div className="mt-auto flex flex-wrap gap-2">
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                  <a href="https://github.com/geekyfaahad/Bill-Book" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
+                <div className="relative w-full aspect-video border-b border-white/10">
+                  <Image
+                    src="/bill-book.webp"
+                    alt="Bill Book invoice and dashboard screenshot"
+                    fill
+                    quality={70}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="text-sm font-semibold text-white mb-1">Bill Book</h3>
+                  <p className="text-xs text-gray-400 mb-2">Invoice and cash memo system</p>
+                  <p className="text-xs text-gray-300 mb-2">React • Vite • TypeScript • Tailwind • Zustand</p>
+                  <p className="text-xs text-gray-400 mb-3">Invoices, dashboard, customers and line items, tax/discount, print-ready layouts, local persistence</p>
+                  <div className="mt-auto flex flex-wrap gap-2">
+                    <a href="#" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad/Bill-Book" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-4 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
-                <h3 className="text-sm font-semibold text-white mb-1">Travel CRM</h3>
-                <p className="text-xs text-gray-400 mb-2">Multi-tenant SaaS</p>
-                <p className="text-xs text-gray-300 mb-2">Next.js • PostgreSQL • Redis</p>
-                <p className="text-xs text-gray-400 mb-3">Auth, role management, booking workflows, tenant isolation</p>
-                <div className="mt-auto flex gap-2">
-                  <a href="https://yaamtravelcrm.com" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                  <a href="https://github.com/geekyfaahad" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
+                <div className="relative w-full aspect-video border-b border-white/10">
+                  <Image
+                    src="/Trvavel-CRM.webp"
+                    alt="Travel CRM booking dashboard screenshot"
+                    fill
+                    quality={70}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="text-sm font-semibold text-white mb-1">Travel CRM</h3>
+                  <p className="text-xs text-gray-400 mb-2">Multi-tenant SaaS</p>
+                  <p className="text-xs text-gray-300 mb-2">Next.js • PostgreSQL • Redis</p>
+                  <p className="text-xs text-gray-400 mb-3">Auth, role management, booking workflows, tenant isolation</p>
+                  <div className="mt-auto flex gap-2">
+                    <a href="https://yaamtravelcrm.com" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-4 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
-                <h3 className="text-sm font-semibold text-white mb-1">AI Fact News Checker</h3>
-                <p className="text-xs text-gray-400 mb-2">RAG-based AI app</p>
-                <p className="text-xs text-gray-300 mb-2">OpenAI • Gemini • Vector DB • NextJS</p>
-                <p className="text-xs text-gray-400 mb-3">Semantic search, embeddings, long-form AI summarization</p>
-                <div className="mt-auto flex gap-2">
-                  <a href="https://awaaz-rag.vercel.app" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                  <a href="https://github.com/geekyfaahad/Awaaz-RAG" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+              <div className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-900/30 text-left h-full flex flex-col">
+                <div className="relative w-full aspect-video border-b border-white/10">
+                  <Image
+                    src="/awaaz.webp"
+                    alt="AI Fact News Checker app screenshot"
+                    fill
+                    quality={70}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="text-sm font-semibold text-white mb-1">AI Fact News Checker</h3>
+                  <p className="text-xs text-gray-400 mb-2">RAG-based AI app</p>
+                  <p className="text-xs text-gray-300 mb-2">OpenAI • Gemini • Vector DB • NextJS</p>
+                  <p className="text-xs text-gray-400 mb-3">Semantic search, embeddings, long-form AI summarization</p>
+                  <div className="mt-auto flex gap-2">
+                    <a href="https://awaaz-rag.vercel.app" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad/Awaaz-RAG" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                  </div>
                 </div>
               </div>
             </div>
