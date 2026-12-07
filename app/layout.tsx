@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 
 const inter = Inter({
@@ -58,6 +59,15 @@ export default function RootLayout({
       className={`${inter.variable} ${syne.variable} ${satoshi.variable}`}
     >
       <body className="font-sans antialiased">
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-59SRWKHR"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
         {children}
       </body>
     </html>
