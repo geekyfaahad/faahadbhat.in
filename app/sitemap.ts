@@ -7,7 +7,7 @@ import {
 } from "firebase/firestore";
 import { serverDb } from "../lib/firebaseServer";
 
-const SITE_URL = (process.env.SITE_URL || "https://faahadbhat.in").replace(
+const SITE_URL = (process.env.SITE_URL || "https://faahadbhat.com").replace(
   /\/$/,
   ""
 );

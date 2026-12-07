@@ -19,7 +19,7 @@ export const SEOHead = () => {
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       
       {/* Canonical URL */}
-      <link rel="canonical" href="https://faahadbhat.in" />
+      <link rel="canonical" href="https://faahadbhat.com" />
       
       {/* Favicon */}
       <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -51,7 +51,7 @@ export const SEOHead = () => {
       
       {/* Open Graph Meta Tags */}
       <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://geekyfaahad.netlify.app/" />
+      <meta property="og:url" content="https://faahadbhat.com/" />
       <meta property="og:title" content="Faahad Bhat — Full Stack Developer | React, Python, AI Systems" />
       <meta property="og:description" content="Portfolio of Faahad Bhat, full-stack developer specializing in SaaS platforms, AI integrations, and scalable web applications using React, Next.js, and Python." />
       <meta property="og:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
@@ -62,15 +62,12 @@ export const SEOHead = () => {
       
       {/* Twitter Meta Tags */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:url" content="https://faahadbhat.in" />
+      <meta name="twitter:url" content="https://faahadbhat.com" />
       <meta name="twitter:title" content="Faahad Bhat — Full Stack Developer | React, Python, AI Systems" />
       <meta name="twitter:description" content="Portfolio of Faahad Bhat, full-stack developer specializing in SaaS platforms, AI integrations, and scalable web applications using React, Next.js, and Python." />
       <meta name="twitter:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
       <meta name="twitter:creator" content="@faahadbhat" />
       <meta name="twitter:site" content="@faahadbhat" />
-      
-      {/* Preconnect for Performance */}
-      <link rel="preconnect" href="https://res.cloudinary.com" />
       
       {/* Schema.org Structured Data */}
       <script type="application/ld+json">
@@ -81,7 +78,7 @@ export const SEOHead = () => {
           "alternateName": "Geeky Faahad",
           "jobTitle": "Full Stack Developer",
           "description": "Full-Stack Developer specializing in SaaS platforms, AI integrations, and scalable web applications with React, Next.js, and Python.",
-          "url": "https://faahadbhat.in/",
+          "url": "https://faahadbhat.com/",
           "image": "https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp",
           "sameAs": [
             "https://twitter.com/faahadbhat",

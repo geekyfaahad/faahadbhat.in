@@ -3,4 +3,4 @@ Allow: /
 Disallow: /cdn-cgi/
 Disallow: /blog/admin
 
-Sitemap: https://faahadbhat.in/sitemap.xml
+Sitemap: https://faahadbhat.com/sitemap.xml

@@ -55,6 +55,7 @@ export const BlogAdmin = () => {
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
   const [formData, setFormData] = useState({
@@ -172,6 +173,19 @@ export const BlogAdmin = () => {
     const wordCount = content.trim().split(/\s+/).length;
     const minutes = Math.ceil(wordCount / wordsPerMinute);
     return `${minutes} min read`;
+  };
+
+  // Format stored ISO date strings (YYYY-MM-DD) as "D Month YYYY"
+  const formatPostDate = (dateValue) => {
+    if (!dateValue) return '';
+    const parsed = new Date(dateValue);
+    if (Number.isNaN(parsed.getTime())) return String(dateValue);
+    return parsed.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -334,6 +348,61 @@ export const BlogAdmin = () => {
     }
   };
 
+  // Serialize Firestore values (such as Timestamp objects) for JSON export
+  const serializeExportValue = (value) => {
+    if (value && typeof value === 'object' && typeof value.toDate === 'function') {
+      return value.toDate().toISOString();
+    }
+    if (Array.isArray(value)) {
+      return value.map(serializeExportValue);
+    }
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, serializeExportValue(v)])
+      );
+    }
+    return value;
+  };
+
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const allPosts = await getAllBlogPosts();
+      setPosts(allPosts);
+
+      const exportedPosts = allPosts.map((post) => serializeExportValue(post));
+      const exportPayload = {
+        exportedAt: new Date().toISOString(),
+        totalPosts: exportedPosts.length,
+        posts: exportedPosts
+      };
+
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
+        type: 'application/json'
+      });
+      const url = URL.createObjectURL(blob);
+      const dateStamp = new Date().toISOString().split('T')[0];
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `blog-export-${dateStamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setNotificationMessage(`✅ Exported ${exportedPosts.length} blog post(s) successfully!`);
+      setShowNotification(true);
+      setTimeout(() => setShowNotification(false), 5000);
+    } catch (error) {
+      console.error('Export error:', error);
+      setNotificationMessage('❌ Failed to export blog data. Please try again.');
+      setShowNotification(true);
+      setTimeout(() => setShowNotification(false), 5000);
+    } finally {
+      setExporting(false);
+    }
+  };
+
 
 
   if (authLoading) {
@@ -459,8 +528,15 @@ export const BlogAdmin = () => {
                    {loading ? 'Loading...' : 'Refresh'}
                  </button>
                  <button
+                   onClick={handleExport}
+                   disabled={loading || exporting}
+                   className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 px-4 py-2 rounded-lg transition-colors"
+                 >
+                   {exporting ? 'Exporting...' : 'Export Data'}
+                 </button>
+                 <button
                    onClick={handleMigration}
-                   disabled={loading}
+                   disabled={loading || exporting}
                    className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-800 px-4 py-2 rounded-lg transition-colors"
                  >
                    {loading ? 'Migrating...' : 'Migrate Data'}
@@ -627,8 +703,8 @@ export const BlogAdmin = () => {
                     </div>
                     <p className="text-gray-400 text-sm mb-2">{post.excerpt}</p>
                     <div className="flex items-center gap-4 text-xs text-gray-500">
-                      <span>{post.date}</span>
-                      <span>{post.readTime}</span>
+                      <span className="whitespace-nowrap">{formatPostDate(post.date)}</span>
+                      <span className="whitespace-nowrap">{post.readTime}</span>
                       <span>{post.tags.join(', ')}</span>
                     </div>
                   </div>

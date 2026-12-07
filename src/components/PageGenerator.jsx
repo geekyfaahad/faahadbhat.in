@@ -360,7 +360,7 @@ export const PageGenerator = () => {
                             Page Slug
                         </label>
                         <div className="flex items-center gap-2">
-                            <span className="text-gray-500 text-sm">faahadbhat.in/</span>
+                            <span className="text-gray-500 text-sm">faahadbhat.com/</span>
                             <input
                                 type="text"
                                 value={slug}

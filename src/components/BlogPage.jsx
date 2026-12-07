@@ -55,11 +55,11 @@ export const BlogPage = () => {
         <meta name="author" content="Faahad Bhat" />
         
         {/* Canonical URL */}
-        <link rel="canonical" href="https://geekyfaahad.netlify.app/blog" />
+        <link rel="canonical" href="https://faahadbhat.com/blog" />
         
         {/* Open Graph Meta Tags for Social Media */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://geekyfaahad.netlify.app/blog" />
+        <meta property="og:url" content="https://faahadbhat.com/blog" />
         <meta property="og:title" content="Blog - Faahad Bhat (Geeky Faahad)" />
         <meta property="og:description" content="Technical blog posts about web development, Python, React, and software engineering best practices." />
         <meta property="og:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
@@ -70,7 +70,7 @@ export const BlogPage = () => {
         
         {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content="https://geekyfaahad.netlify.app/blog" />
+        <meta name="twitter:url" content="https://faahadbhat.com/blog" />
         <meta name="twitter:title" content="Blog - Faahad Bhat (Geeky Faahad)" />
         <meta name="twitter:description" content="Technical blog posts about web development, Python, React, and software engineering best practices." />
         <meta name="twitter:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
@@ -88,7 +88,7 @@ export const BlogPage = () => {
             "@type": "Blog",
             "name": "Geeky Faahad Blog",
             "description": "Technical blog posts about web development, Python, React, and software engineering best practices.",
-            "url": "https://geekyfaahad.netlify.app/blog",
+            "url": "https://faahadbhat.com/blog",
             "author": {
               "@type": "Person",
               "name": "Faahad Bhat",
@@ -104,7 +104,7 @@ export const BlogPage = () => {
             },
             "mainEntityOfPage": {
               "@type": "WebPage",
-              "@id": "https://geekyfaahad.netlify.app/blog"
+              "@id": "https://faahadbhat.com/blog"
             }
           })}
         </script>

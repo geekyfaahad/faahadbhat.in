@@ -1,7 +1,5 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
-import { SEOHead } from './SEOHead';
+import React from 'react';
+import { RotatingNameHeading } from './RotatingNameHeading';
 import { LinkedInIcon } from './icons/LinkedInIcon';
 import { GitHubIcon } from './icons/GitHubIcon';
 import { EmailIcon } from './icons/EmailIcon';
@@ -10,88 +8,49 @@ import { LocationIcon } from './icons/LocationIcon';
 import Link from 'next/link';
 import Image from 'next/image';
 
-const DEVICON = (path) =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${path}.svg`;
-const SI = (slug, color) =>
-  color
-    ? `https://cdn.simpleicons.org/${slug}/${color}`
-    : `https://cdn.simpleicons.org/${slug}`;
+const ICON = (name) => `/icons/tech/${name}.svg`;
 
 const TECH_STACK_ROWS = [
   {
     title: 'Frontend',
     items: [
-      { label: 'React', src: DEVICON('react/react-original') },
-      { label: 'Next.js', src: DEVICON('nextjs/nextjs-original') },
-      { label: 'TypeScript', src: DEVICON('typescript/typescript-original') },
-      { label: 'Tailwind', src: DEVICON('tailwindcss/tailwindcss-original') },
+      { label: 'React', src: ICON('react') },
+      { label: 'Next.js', src: ICON('nextjs') },
+      { label: 'TypeScript', src: ICON('typescript') },
+      { label: 'Tailwind', src: ICON('tailwindcss') },
     ],
   },
   {
     title: 'Backend',
     items: [
-      { label: 'Python', src: DEVICON('python/python-original') },
-      { label: 'Flask', src: DEVICON('flask/flask-original') },
-      { label: 'Django', src: DEVICON('django/django-plain') },
-      { label: 'FastAPI', src: DEVICON('fastapi/fastapi-original') },
+      { label: 'Python', src: ICON('python') },
+      { label: 'Flask', src: ICON('flask') },
+      { label: 'Django', src: ICON('django') },
+      { label: 'FastAPI', src: ICON('fastapi') },
     ],
   },
   {
     title: 'Infrastructure',
     items: [
-      { label: 'Docker', src: DEVICON('docker/docker-original') },
-      { label: 'PostgreSQL', src: DEVICON('postgresql/postgresql-original') },
-      { label: 'Redis', src: DEVICON('redis/redis-original') },
-      {
-        label: 'Vercel',
-        src: SI('vercel', 'FFFFFF'),
-      },
+      { label: 'Docker', src: ICON('docker') },
+      { label: 'PostgreSQL', src: ICON('postgresql') },
+      { label: 'Redis', src: ICON('redis') },
+      { label: 'Vercel', src: ICON('vercel') },
     ],
   },
   {
     title: 'AI / APIs',
     items: [
-      { label: 'OpenAI', src: 'https://openai.com/favicon.ico' },
-      { label: 'Gemini', src: 'https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg' },
+      { label: 'OpenAI', src: ICON('openai') },
+      { label: 'Gemini', src: ICON('gemini') },
       {
         label: 'RAG Systems',
-        src: SI('langchain', 'FFFFFF'),
+        src: ICON('langchain'),
         title: 'RAG — retrieval-augmented generation (e.g. LangChain-style stacks)',
       },
     ],
   },
 ];
-
-const NAME_ROTATION_MS = 2500;
-
-/** Same person; script / locale rotates for the hero heading. */
-const NAME_VARIANTS = [
-  { text: 'Faahad Bhat', lang: 'en', dir: 'ltr' },
-  { text: 'فاہد بھٹ', lang: 'ur', dir: 'rtl' },
-  { text: 'فٲہٲدٕ بٲٹٕ', lang: 'ks', dir: 'rtl' },
-  { text: 'फ़ाहाद भट', lang: 'hi', dir: 'ltr' },
-  { text: 'Faahad Bhat', lang: 'id', dir: 'ltr' },
-];
-
-const RotatingNameHeading = () => {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(
-      () => setIndex((i) => (i + 1) % NAME_VARIANTS.length),
-      NAME_ROTATION_MS
-    );
-    return () => clearInterval(id);
-  }, []);
-
-  const { text, lang, dir } = NAME_VARIANTS[index];
-
-  return (
-    <h1 className="text-xl font-semibold min-h-[1.75rem] flex items-center justify-center" lang={lang} dir={dir}>
-      {text}
-    </h1>
-  );
-};
 
 const TechBadge = ({ label, src, title: titleAttr }) => (
   <span
@@ -104,7 +63,6 @@ const TechBadge = ({ label, src, title: titleAttr }) => (
       width={22}
       height={22}
       className="h-5 w-5 sm:h-6 sm:w-6 object-contain shrink-0"
-      loading="lazy"
       decoding="async"
     />
     <span className="font-medium">{label}</span>
@@ -113,24 +71,26 @@ const TechBadge = ({ label, src, title: titleAttr }) => (
 
 export const HomePage = () => {
   return (
-    <>
-      <SEOHead />
-      <div className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white flex items-center justify-center p-5">
+      <main className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white flex items-center justify-center p-5">
         <div className="text-center max-w-4xl w-full">
-          <img 
-            src="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" 
-            alt="Portrait of Faahad Bhat" 
-            className="w-32 h-32 rounded-full object-cover mb-4 mx-auto grayscale-0 transition-all duration-300" 
+          <Image
+            src="/faahad.webp"
+            alt="Portrait of Faahad Bhat"
+            width={128}
+            height={128}
+            priority
+            fetchPriority="high"
+            className="w-32 h-32 rounded-full object-cover mb-4 mx-auto grayscale-0 transition-all duration-300"
           />
           
           <RotatingNameHeading />
           
-          <p className="text-gray-400 text-sm mt-2 mb-4 flex items-center justify-center gap-1 font-['Syne']">
+          <p className="text-gray-400 text-sm mt-2 mb-4 flex items-center justify-center gap-1 font-syne">
             <LocationIcon />
             Kashmir
           </p>
           
-          <p className="text-gray-300 text-base mb-8 max-w-2xl mx-auto leading-relaxed font-['Syne']">
+          <p className="text-gray-300 text-base mb-8 max-w-2xl mx-auto leading-relaxed font-syne">
             Full-Stack Developer building scalable SaaS platforms, AI-powered systems, and high-performance APIs.
             Experienced with React, Next.js, Python, and cloud infrastructure, building products used by real users.
           </p>
@@ -229,8 +189,8 @@ export const HomePage = () => {
                   <p className="text-xs text-gray-300 mb-2">React • Vite • TypeScript • Tailwind • Zustand</p>
                   <p className="text-xs text-gray-400 mb-3">Invoices, dashboard, customers and line items, tax/discount, print-ready layouts, local persistence</p>
                   <div className="mt-auto flex flex-wrap gap-2">
-                    <a href="#" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                    <a href="https://github.com/geekyfaahad/Bill-Book" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                    <a href="https://github.com/geekyfaahad/Bill-Book" target="_blank" rel="noopener noreferrer" aria-label="Bill Book — Live Demo & Documentation" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad/Bill-Book" target="_blank" rel="noopener noreferrer" aria-label="Bill Book — Source Code on GitHub" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
                   </div>
                 </div>
               </div>
@@ -252,8 +212,8 @@ export const HomePage = () => {
                   <p className="text-xs text-gray-300 mb-2">Next.js • PostgreSQL • Redis</p>
                   <p className="text-xs text-gray-400 mb-3">Auth, role management, booking workflows, tenant isolation</p>
                   <div className="mt-auto flex gap-2">
-                    <a href="https://yaamtravelcrm.com" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                    <a href="https://github.com/geekyfaahad" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                    <a href="https://yaamtravelcrm.com" target="_blank" rel="noopener noreferrer" aria-label="Travel CRM — Live Demo" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad" target="_blank" rel="noopener noreferrer" aria-label="Travel CRM — Source Code on GitHub" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
                   </div>
                 </div>
               </div>
@@ -275,8 +235,8 @@ export const HomePage = () => {
                   <p className="text-xs text-gray-300 mb-2">OpenAI • Gemini • Vector DB • NextJS</p>
                   <p className="text-xs text-gray-400 mb-3">Semantic search, embeddings, long-form AI summarization</p>
                   <div className="mt-auto flex gap-2">
-                    <a href="https://awaaz-rag.vercel.app" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
-                    <a href="https://github.com/geekyfaahad/Awaaz-RAG" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
+                    <a href="https://awaaz-rag.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="AI Fact News Checker — Live Demo" className="text-xs px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors">Live Demo</a>
+                    <a href="https://github.com/geekyfaahad/Awaaz-RAG" target="_blank" rel="noopener noreferrer" aria-label="AI Fact News Checker — Source Code on GitHub" className="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">Source Code</a>
                   </div>
                 </div>
               </div>
@@ -358,8 +318,7 @@ export const HomePage = () => {
             </a>
             <a
               href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
+              download="Faahad_Bhat_Resume.pdf"
               className="bg-white/10 hover:bg-white/20 hover:-translate-y-0.5 text-white px-4 py-2 rounded-full transition-all duration-200"
             >
               Download Resume (PDF)
@@ -386,12 +345,11 @@ export const HomePage = () => {
               <span className="text-gray-600">•</span>
               <a href="https://www.linkedin.com/in/geekyfaahad/" target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200">LinkedIn</a>
             </div>
-            <p className="text-xs text-gray-500 mt-4">
+            <p className="text-xs text-gray-400 mt-4">
               Outside of coding, I enjoy exploring AI systems, reading and learning about software engineering fundamentals, and building experimental developer tools.
             </p>
           </div>
         </div>
-      </div>
-    </>
+      </main>
   );
 }; 

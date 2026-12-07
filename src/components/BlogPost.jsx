@@ -181,11 +181,11 @@ export const BlogPost = ({ id }) => {
             <meta name="author" content="Faahad Bhat" />
             
             {/* Canonical URL */}
-            <link rel="canonical" href={`https://geekyfaahad.netlify.app/blog/${id}`} />
+            <link rel="canonical" href={`https://faahadbhat.com/blog/${id}`} />
             
             {/* Open Graph Meta Tags for Social Media */}
             <meta property="og:type" content="article" />
-            <meta property="og:url" content={`https://geekyfaahad.netlify.app/blog/${id}`} />
+            <meta property="og:url" content={`https://faahadbhat.com/blog/${id}`} />
             <meta property="og:title" content={post.title} />
             <meta property="og:description" content={post.excerpt || post.title} />
             <meta property="og:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
@@ -201,7 +201,7 @@ export const BlogPost = ({ id }) => {
             
             {/* Twitter Card Meta Tags */}
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:url" content={`https://geekyfaahad.netlify.app/blog/${id}`} />
+            <meta name="twitter:url" content={`https://faahadbhat.com/blog/${id}`} />
             <meta name="twitter:title" content={post.title} />
             <meta name="twitter:description" content={post.excerpt || post.title} />
             <meta name="twitter:image" content="https://res.cloudinary.com/dw1sh368y/image/upload/v1749547175/faahad_atkeve.webp" />
@@ -237,7 +237,7 @@ export const BlogPost = ({ id }) => {
                 "dateModified": post.date,
                 "mainEntityOfPage": {
                   "@type": "WebPage",
-                  "@id": `https://geekyfaahad.netlify.app/blog/${id}`
+                  "@id": `https://faahadbhat.com/blog/${id}`
                 },
                 "keywords": post.tags ? post.tags.join(', ') : 'blog, technology, programming'
               })}

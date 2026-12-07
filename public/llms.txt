@@ -1,0 +1,21 @@
+# Faahad Bhat (Geeky Faahad)
+
+> Full-Stack Developer from Kashmir specializing in scalable SaaS platforms, AI-powered RAG systems, and high-performance APIs built with React, Next.js, TypeScript, and Python (FastAPI, Flask, Django).
+
+## Key Pages
+
+- [Portfolio Home](https://faahadbhat.com/): Overview of experience, tech stack, featured projects, and contact details.
+- [Technical Blog](https://faahadbhat.com/blog): Engineering articles on Python, React, Next.js, DevOps, Linux/WSL, and AI systems.
+- [Resume (PDF)](https://faahadbhat.com/resume.pdf): Downloadable curriculum vitae.
+
+## Featured Projects
+
+- [Travel CRM](https://yaamtravelcrm.com): Multi-tenant SaaS for travel booking workflows, role management, and tenant isolation (Next.js, PostgreSQL, Redis).
+- [AI Fact News Checker](https://awaaz-rag.vercel.app): RAG-based AI application with semantic search, embeddings, and long-form summarization (OpenAI, Gemini, Vector DB, Next.js).
+- [Bill Book (Source Code)](https://github.com/geekyfaahad/Bill-Book): Invoice and cash memo web application with print-ready layouts and local persistence (React, Vite, TypeScript, Tailwind, Zustand).
+
+## Profiles & Contact
+
+- [GitHub](https://github.com/geekyfaahad): Open-source repositories and developer tools.
+- [LinkedIn](https://www.linkedin.com/in/geekyfaahad/): Professional profile and work experience.
+- [Email](mailto:geekyfaahad@gmail.com): Direct collaboration and hiring inquiries.

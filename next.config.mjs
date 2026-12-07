@@ -1,13 +1,32 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  async redirects() {
+  experimental: {
+    inlineCss: true,
+  },
+  images: {
+    minimumCacheTTL: 31536000,
+  },
+  async headers() {
     return [
       {
-        source: '/Resume.pdf',
-        destination: '/resume.pdf',
-        permanent: true
-      }
+        source: '/icons/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/faahad.webp',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
     ];
   }
 };

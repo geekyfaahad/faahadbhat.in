@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const SITE_URL = process.env.SITE_URL || 'https://faahadbhat.in';
+const SITE_URL = process.env.SITE_URL || 'https://faahadbhat.com';
 const FIREBASE_PROJECT = 'faahad-blog';
 const COLLECTION = 'blogPosts';
 
