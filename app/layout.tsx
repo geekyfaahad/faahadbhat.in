@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { SiteProtection } from "../src/components/SiteProtection";
 import "./globals.css";
 
 const inter = Inter({
@@ -31,6 +32,9 @@ const satoshi = localFont({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   themeColor: "#0e141b",
 };
 
@@ -68,6 +72,7 @@ export default function RootLayout({
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
         </Script>
+        <SiteProtection />
         {children}
       </body>
     </html>
