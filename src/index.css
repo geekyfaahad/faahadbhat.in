@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     touch-action: pan-x pan-y;
@@ -48,6 +52,124 @@
 @layer utilities {
   .grayscale {
     filter: grayscale(100%);
+  }
+
+  .doodle-logo {
+    transform-origin: center;
+    animation: doodle-settle 2.9s ease-in-out infinite;
+  }
+
+  .doodle-ghost {
+    animation: doodle-ghost-fade 2.9s ease-out infinite;
+  }
+
+  .doodle-bubble {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: doodle-bubble-pop 2.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-fill-mode: both;
+  }
+
+  .doodle-stroke {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: doodle-draw 2.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .doodle-stroke-arm {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes doodle-settle {
+  0%,
+  44% {
+    transform: scale(1);
+  }
+  52% {
+    transform: scale(1.06);
+  }
+  60%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes doodle-ghost-fade {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.28;
+  }
+  32% {
+    opacity: 0.24;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes doodle-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.26);
+  }
+  24% {
+    opacity: 0.95;
+    transform: scale(0.96);
+  }
+  38% {
+    opacity: 0.45;
+    transform: scale(0.5);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
+@keyframes doodle-draw {
+  0%,
+  16% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  46%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-logo,
+  .doodle-stroke {
+    animation: none;
+  }
+
+  .doodle-ghost,
+  .doodle-bubble {
+    display: none;
+  }
+
+  .doodle-stroke {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 

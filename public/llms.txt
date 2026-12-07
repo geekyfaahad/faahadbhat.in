@@ -5,6 +5,7 @@
 ## Key Pages
 
 - [Portfolio Home](https://faahadbhat.com/): Overview of experience, tech stack, featured projects, and contact details.
+- [About](https://faahadbhat.com/about): Full biography, work history, systems built, education, and skills.
 - [Technical Blog](https://faahadbhat.com/blog): Engineering articles on Python, React, Next.js, DevOps, Linux/WSL, and AI systems.
 - [Resume (PDF)](https://faahadbhat.com/resume.pdf): Downloadable curriculum vitae.
 
