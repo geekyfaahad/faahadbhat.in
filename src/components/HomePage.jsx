@@ -35,10 +35,10 @@ export const HomePage = () => {
               <LocationIcon className="w-4 h-4 text-[#f27b53]" />
               Kashmir.
             </span>
-            <span>
+            {/* <span>
               Full-Stack Developer at{' '}
               <strong className="font-semibold text-white">Yaam Web Solutions</strong>.
-            </span>
+            </span> */}
           </p>
 
           <div className="mt-5 flex items-center justify-center gap-5 text-sm font-satoshi">
