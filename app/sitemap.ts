@@ -13,7 +13,7 @@ const SITE_URL = (process.env.SITE_URL || "https://faahadbhat.com").replace(
 );
 
 /** Slugs that map to App Router static segments and must not be listed as /[slug]. */
-const RESERVED_PAGE_SLUGS = new Set(["about", "blog", "page-generator"]);
+const RESERVED_PAGE_SLUGS = new Set(["about", "blog", "page-generator", "tools"]);
 
 function firestoreDate(value: unknown): Date | undefined {
   if (
@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1.0 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/blog`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/tools`, changeFrequency: "weekly", priority: 0.8 },
   ];
 
   try {

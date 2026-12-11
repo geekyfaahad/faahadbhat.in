@@ -26,6 +26,7 @@ export const SiteHeader = ({ active = 'home' }) => {
   const navItems = [
     { key: 'home', label: 'Home', href: '/' },
     { key: 'blog', label: 'Blog', href: '/blog' },
+    { key: 'tools', label: 'Tools', href: '/tools' },
     { key: 'about', label: 'About', href: '/about' },
   ];
 

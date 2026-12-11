@@ -520,6 +520,12 @@ export const BlogAdmin = () => {
                  </div>
                </div>
                              <div className="flex items-center gap-4">
+                 <Link
+                   href="/blog/admin/tools"
+                   className="bg-amber-600 hover:bg-amber-700 px-4 py-2 rounded-lg transition-colors"
+                 >
+                   Tools Manager
+                 </Link>
                  <button
                    onClick={refreshPosts}
                    disabled={loading}
