@@ -4,12 +4,12 @@ import {
   deleteToolBySlug,
   getToolBySlug,
   getToolMetadata,
-  parseZipFilesFromFormData,
   protectExistingTool,
   removeArchiveFromTool,
   ToolAccessError,
   updateToolMetadata,
 } from "../../../../lib/toolsStorage";
+import { withToolArchives } from "../../../../lib/toolUploads";
 import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../../../lib/toolPassword";
 import { verifyToolsAdminRequest } from "../../../../lib/verifyAdminToken";
 
@@ -56,18 +56,12 @@ export async function POST(
 
     const { slug } = await context.params;
     const formData = await req.formData();
-    const archives = await parseZipFilesFromFormData(formData);
-    if (archives.length === 0) {
-      return NextResponse.json(
-        { error: "Please select at least one .zip file to add." },
-        { status: 400 }
-      );
-    }
-
-    const updated = await addArchivesToTool(slug, archives, formData.get("password"));
-    if (!updated) {
-      return NextResponse.json({ error: "Tool not found" }, { status: 404 });
-    }
+    const updated = await withToolArchives(formData, admin.localId, async (archives) => {
+      if (!archives.length) throw new ToolAccessError("Please select at least one .zip file to add.", 400);
+      const tool = await addArchivesToTool(slug, archives, formData.get("password"));
+      if (!tool) throw new ToolAccessError("Tool not found.", 404);
+      return tool;
+    });
 
     return NextResponse.json({ tool: getToolMetadata(updated) });
   } catch (error) {

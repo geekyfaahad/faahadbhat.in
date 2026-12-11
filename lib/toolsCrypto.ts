@@ -2,6 +2,7 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   randomBytes,
   scrypt as nodeScrypt,
 } from "node:crypto";
@@ -112,6 +113,12 @@ async function loadCookieSecret(): Promise<Buffer> {
   } finally {
     await fs.unlink(temp);
   }
+}
+
+export async function deriveToolUploadKey(owner: string, id: string): Promise<Buffer> {
+  return createHmac("sha256", await loadCookieSecret())
+    .update(JSON.stringify(["tool-upload", owner, id]))
+    .digest();
 }
 
 export async function sealUnlockCookie(slug: string, encryption: ToolEncryptionMeta, dek: Buffer) {

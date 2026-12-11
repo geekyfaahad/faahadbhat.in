@@ -8,6 +8,7 @@ export function ToolPasswordDialog({
   description,
   submitLabel,
   newPassword = false,
+  status,
   onSubmit,
   onClose,
 }: {
@@ -15,6 +16,7 @@ export function ToolPasswordDialog({
   description?: string;
   submitLabel: string;
   newPassword?: boolean;
+  status?: ReactNode;
   onSubmit: (password: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -82,6 +84,7 @@ export function ToolPasswordDialog({
             className="w-full rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-white focus-visible:outline focus-visible:outline-[#f27b53]"
           />
         </label>
+        {status}
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={busy} className="rounded-lg px-3 py-2 text-sm hover:bg-white/10">

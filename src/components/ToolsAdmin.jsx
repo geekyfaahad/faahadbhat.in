@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import Link from 'next/link';
 import JSZip from 'jszip';
 import { ToolDownloadButton, ToolPasswordDialog } from './ToolAccess';
+import { uploadToolZips } from './uploadToolZips';
 import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from '../../lib/toolPassword';
 import {
   loginAdmin,
@@ -18,6 +19,20 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function ZipUploadProgress({ upload }) {
+  return (
+    <div role="status" className="space-y-2 text-sm">
+      <p>{upload.saving ? 'Encrypting and saving ZIPs…' : `Uploading ${upload.count} ZIP${upload.count === 1 ? '' : 's'} · ${upload.percent}%`}</p>
+      <progress
+        aria-label="ZIP upload progress"
+        max={100}
+        value={upload.saving ? undefined : upload.percent}
+        className="block h-2 w-full accent-[#f27b53]"
+      />
+    </div>
+  );
 }
 
 function toSlug(value) {
@@ -48,6 +63,7 @@ export const ToolsAdmin = () => {
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [zipProgress, setZipProgress] = useState(null);
   const [passwordAction, setPasswordAction] = useState(null);
   const [notification, setNotification] = useState(null);
 
@@ -191,8 +207,17 @@ export const ToolsAdmin = () => {
     setZipItems((prev) => prev.filter((item) => item.key !== key));
   };
 
+  const attachUploadedZips = async (body, files) => {
+    const count = files.length;
+    setZipProgress({ count, percent: 0 });
+    const ids = await uploadToolZips(files, getToken, (percent) => setZipProgress({ count, percent }));
+    ids.forEach((id) => body.append('uploadId', id));
+    setZipProgress({ count, saving: true });
+  };
+
   const handleUpload = async (e) => {
     e.preventDefault();
+    if (uploading) return;
     if (zipItems.length === 0) {
       notify('Please select at least one .zip tool file first.', 'error');
       return;
@@ -210,11 +235,9 @@ export const ToolsAdmin = () => {
 
     try {
       setUploading(true);
-      const token = await getToken();
       const body = new FormData();
-      for (const item of zipItems) {
-        body.append('files', item.file);
-      }
+      await attachUploadedZips(body, zipItems.map((item) => item.file));
+      const token = await getToken();
       body.append('name', formData.name.trim() || cleanSlug);
       body.append('slug', cleanSlug);
       body.append('description', formData.description.trim());
@@ -252,6 +275,7 @@ export const ToolsAdmin = () => {
       notify(error.message || 'Failed to upload tool.', 'error');
     } finally {
       setUploading(false);
+      setZipProgress(null);
     }
   };
 
@@ -268,22 +292,25 @@ export const ToolsAdmin = () => {
 
   const applyToolPassword = async (toolPassword) => {
     const { tool, files } = passwordAction;
-    const token = await getToken();
     const url = `/api/tools/${encodeURIComponent(tool.slug)}`;
     let response;
     if (files) {
       const body = new FormData();
-      files.forEach((file) => body.append('files', file));
-      body.append('password', toolPassword);
-      response = await fetch(url, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body,
-      });
+      try {
+        await attachUploadedZips(body, files);
+        body.append('password', toolPassword);
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${await getToken()}` },
+          body,
+        });
+      } finally {
+        setZipProgress(null);
+      }
     } else {
       response = await fetch(url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
         body: JSON.stringify({ password: toolPassword }),
       });
     }
@@ -781,6 +808,7 @@ export const ToolsAdmin = () => {
                               <input
                                 type="file"
                                 multiple
+                                disabled={uploading}
                                 accept=".zip,application/zip"
                                 onChange={(e) => {
                                   if (e.target.files?.length) {
@@ -876,6 +904,11 @@ export const ToolsAdmin = () => {
             )}
           </section>
         </main>
+        {zipProgress && !passwordAction && (
+          <aside className="fixed bottom-4 right-4 z-50 w-72 rounded-xl border border-white/15 bg-[#15212e] p-4 shadow-xl">
+            <ZipUploadProgress upload={zipProgress} />
+          </aside>
+        )}
         {passwordAction && (
           <ToolPasswordDialog
             title={passwordAction.files ? 'Add encrypted ZIPs' : 'Set ZIP password'}
@@ -883,6 +916,7 @@ export const ToolsAdmin = () => {
               ? `Enter the existing password for "${passwordAction.tool.name}".`
               : `Choose a unique password to encrypt and unlock "${passwordAction.tool.name}".`}
             newPassword={!passwordAction.files}
+            status={zipProgress && <ZipUploadProgress upload={zipProgress} />}
             submitLabel={passwordAction.files ? 'Add ZIPs' : 'Encrypt ZIPs'}
             onSubmit={applyToolPassword}
             onClose={() => setPasswordAction(null)}
