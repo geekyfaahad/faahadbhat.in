@@ -1,10 +1,10 @@
-export const TOOL_PASSWORD_MIN_LENGTH = 16;
-export const TOOL_PASSWORD_MAX_LENGTH = 128;
-export const TOOL_PASSWORD_LENGTH_MESSAGE =
-  `Use a tool password of ${TOOL_PASSWORD_MIN_LENGTH}–${TOOL_PASSWORD_MAX_LENGTH} characters.`;
+export const TOOL_PASSWORD_REQUEST_MAX_BYTES = 64 * 1024;
+export const TOOL_PASSWORD_INVALID_MESSAGE =
+  "Enter a non-blank tool password that fits in a 64 KiB request.";
 
 export function isToolPassword(value: unknown): value is string {
   return typeof value === "string" &&
-    value.trim().length >= TOOL_PASSWORD_MIN_LENGTH &&
-    value.length <= TOOL_PASSWORD_MAX_LENGTH;
+    value.length <= TOOL_PASSWORD_REQUEST_MAX_BYTES &&
+    value.trim().length > 0 &&
+    new TextEncoder().encode(JSON.stringify({ password: value })).byteLength <= TOOL_PASSWORD_REQUEST_MAX_BYTES;
 }

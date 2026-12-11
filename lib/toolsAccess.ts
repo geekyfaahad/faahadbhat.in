@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isToolPassword } from "./toolPassword";
+import { isToolPassword, TOOL_PASSWORD_REQUEST_MAX_BYTES } from "./toolPassword";
 import { unwrapDekWithPassword } from "./toolsCrypto";
 import { ToolAccessError, type ToolRecord } from "./toolsStorage";
 
@@ -42,7 +42,7 @@ async function readPassword(req: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 2048) {
+      if (size > TOOL_PASSWORD_REQUEST_MAX_BYTES) {
         void reader.cancel().catch(() => undefined);
         throw new ToolAccessError("Password request is too large.", 413);
       }

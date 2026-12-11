@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import {
-  isToolPassword,
-  TOOL_PASSWORD_LENGTH_MESSAGE,
-  TOOL_PASSWORD_MAX_LENGTH,
-  TOOL_PASSWORD_MIN_LENGTH,
-} from "../../lib/toolPassword";
+import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../lib/toolPassword";
 
 export function ToolPasswordDialog({
   title,
@@ -46,7 +41,7 @@ export function ToolPasswordDialog({
     if (busy || !input.current) return;
     const password = input.current.value;
     if (newPassword && !isToolPassword(password)) {
-      setError(TOOL_PASSWORD_LENGTH_MESSAGE);
+      setError(TOOL_PASSWORD_INVALID_MESSAGE);
       return;
     }
     setError("");
@@ -82,8 +77,6 @@ export function ToolPasswordDialog({
             ref={input}
             type="password"
             autoComplete={newPassword ? "new-password" : "current-password"}
-            minLength={newPassword ? TOOL_PASSWORD_MIN_LENGTH : undefined}
-            maxLength={TOOL_PASSWORD_MAX_LENGTH}
             readOnly={busy}
             required
             className="w-full rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-white focus-visible:outline focus-visible:outline-[#f27b53]"

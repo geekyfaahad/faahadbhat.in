@@ -8,7 +8,7 @@ import {
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { isToolPassword, TOOL_PASSWORD_LENGTH_MESSAGE } from "./toolPassword";
+import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "./toolPassword";
 
 export interface ToolEncryptionMeta {
   algorithm: "aes-256-gcm";
@@ -58,7 +58,7 @@ function derivePasswordKey(password: string, salt: Buffer) {
 
 export async function createPasswordProtection(slug: string, password: string) {
   if (!isToolPassword(password)) {
-    throw new Error(TOOL_PASSWORD_LENGTH_MESSAGE);
+    throw new Error(TOOL_PASSWORD_INVALID_MESSAGE);
   }
   const salt = randomBytes(16);
   const dek = randomBytes(KEY_BYTES);

@@ -6,7 +6,7 @@ import {
   sanitizeSlug,
   saveToolWithZips,
 } from "../../../lib/toolsStorage";
-import { isToolPassword, TOOL_PASSWORD_LENGTH_MESSAGE } from "../../../lib/toolPassword";
+import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../../lib/toolPassword";
 import { verifyToolsAdminRequest } from "../../../lib/verifyAdminToken";
 
 export const runtime = "nodejs";
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const formData = await req.formData();
     const password = formData.get("password");
     if (!isToolPassword(password)) {
-      return NextResponse.json({ error: TOOL_PASSWORD_LENGTH_MESSAGE }, { status: 400 });
+      return NextResponse.json({ error: TOOL_PASSWORD_INVALID_MESSAGE }, { status: 400 });
     }
     const archives = await parseZipFilesFromFormData(formData);
 

@@ -10,7 +10,7 @@ import {
   ToolAccessError,
   updateToolMetadata,
 } from "../../../../lib/toolsStorage";
-import { isToolPassword, TOOL_PASSWORD_LENGTH_MESSAGE } from "../../../../lib/toolPassword";
+import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../../../lib/toolPassword";
 import { verifyToolsAdminRequest } from "../../../../lib/verifyAdminToken";
 
 export const runtime = "nodejs";
@@ -91,7 +91,7 @@ export async function PATCH(
 
     if (body && Object.hasOwn(body, "password")) {
       if (!isToolPassword(body.password)) {
-        return NextResponse.json({ error: TOOL_PASSWORD_LENGTH_MESSAGE }, { status: 400 });
+        return NextResponse.json({ error: TOOL_PASSWORD_INVALID_MESSAGE }, { status: 400 });
       }
       const protectedTool = await protectExistingTool(slug, body.password);
       if (!protectedTool) return NextResponse.json({ error: "Tool not found" }, { status: 404 });

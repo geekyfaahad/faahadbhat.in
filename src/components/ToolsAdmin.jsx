@@ -5,12 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import Link from 'next/link';
 import JSZip from 'jszip';
 import { ToolDownloadButton, ToolPasswordDialog } from './ToolAccess';
-import {
-  isToolPassword,
-  TOOL_PASSWORD_LENGTH_MESSAGE,
-  TOOL_PASSWORD_MAX_LENGTH,
-  TOOL_PASSWORD_MIN_LENGTH,
-} from '../../lib/toolPassword';
+import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from '../../lib/toolPassword';
 import {
   loginAdmin,
   logoutAdmin,
@@ -209,7 +204,7 @@ export const ToolsAdmin = () => {
       return;
     }
     if (!isToolPassword(formData.password)) {
-      notify(TOOL_PASSWORD_LENGTH_MESSAGE, 'error');
+      notify(TOOL_PASSWORD_INVALID_MESSAGE, 'error');
       return;
     }
 
@@ -698,14 +693,9 @@ export const ToolsAdmin = () => {
                   value={formData.password}
                   onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
                   autoComplete="new-password"
-                  minLength={TOOL_PASSWORD_MIN_LENGTH}
-                  maxLength={TOOL_PASSWORD_MAX_LENGTH}
                   required
                   className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                 />
-                <span className="block text-xs font-normal text-gray-400">
-                  {TOOL_PASSWORD_MIN_LENGTH}–{TOOL_PASSWORD_MAX_LENGTH} characters
-                </span>
               </label>
 
               <div className="flex flex-wrap items-center justify-between gap-4">
