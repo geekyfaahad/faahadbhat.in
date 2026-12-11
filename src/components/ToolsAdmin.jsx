@@ -7,12 +7,6 @@ import JSZip from 'jszip';
 import { ToolDownloadButton, ToolPasswordDialog } from './ToolAccess';
 import { uploadToolZips } from './uploadToolZips';
 import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from '../../lib/toolPassword';
-import {
-  loginAdmin,
-  logoutAdmin,
-  onAuthStateChange,
-  getCurrentUser,
-} from '../firebase/authService.js';
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
@@ -54,13 +48,14 @@ function formatDate(iso) {
 }
 
 export const ToolsAdmin = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [email, setEmail] = useState('');
+  const [signedInAs, setSignedInAs] = useState(null);
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const [tools, setTools] = useState([]);
+  const [toolsReady, setToolsReady] = useState(false);
+  const [toolsAccessError, setToolsAccessError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [zipProgress, setZipProgress] = useState(null);
@@ -86,58 +81,68 @@ export const ToolsAdmin = () => {
     setTimeout(() => setNotification(null), 5000);
   };
 
-  const getToken = async (userOverride) => {
-    const user = userOverride || getCurrentUser();
-    if (!user) throw new Error('Not signed in');
-    return user.getIdToken();
-  };
-
-  const loadTools = useCallback(async (userOverride) => {
+  const loadTools = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getToken(userOverride);
       const res = await fetch('/api/tools?all=1', {
-        headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to load tools');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        setTools([]);
+        setToolsReady(false);
+        setToolsAccessError({
+          message: data?.error || 'Failed to load tools. Use Refresh to try again.',
+        });
+        if (res.status === 401) setSignedInAs(null);
+        return;
+      }
       setTools(data.tools || []);
+      setToolsReady(true);
+      setToolsAccessError(null);
     } catch (error) {
       console.error('Error loading tools:', error);
-      notify(error.message || 'Failed to load tools.', 'error');
+      setTools([]);
+      setToolsReady(false);
+      setToolsAccessError({ message: 'Could not reach the Tools Manager. Use Refresh to try again.' });
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChange((user) => {
-      if (user) {
-        setIsAuthenticated(true);
-        setCurrentUser(user);
-        loadTools(user);
-      } else {
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      }
-      setAuthLoading(false);
-    });
-    return () => unsubscribe();
+    const controller = new AbortController();
+    fetch('/api/tools-admin/session', { cache: 'no-store', signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((session) => {
+        if (session?.username && !controller.signal.aborted) {
+          setSignedInAs(session.username);
+          loadTools();
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setAuthLoading(false);
+      });
+    return () => controller.abort();
   }, [loadTools]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const result = await loginAdmin(email, password);
-      if (result.success) {
-        setEmail('');
-        setPassword('');
-        notify('Signed in successfully.');
-      } else {
-        notify(result.error || 'Invalid credentials.', 'error');
-      }
+      const response = await fetch('/api/tools-admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.username) throw new Error(result?.error || 'Sign-in failed.');
+      setSignedInAs(result.username);
+      setPassword('');
+      await loadTools();
+    } catch (error) {
+      notify(error.message || 'Sign-in failed.', 'error');
     } finally {
       setLoading(false);
     }
@@ -146,7 +151,17 @@ export const ToolsAdmin = () => {
   const handleLogout = async () => {
     setLoading(true);
     try {
-      await logoutAdmin();
+      const response = await fetch('/api/tools-admin/session', { method: 'DELETE' });
+      if (!response.ok) throw new Error('Sign-out failed. Try again.');
+      setSignedInAs(null);
+      setTools([]);
+      setToolsReady(false);
+      setPasswordAction(null);
+      setToolsAccessError(null);
+      setZipItems([]);
+      setFormData((previous) => ({ ...previous, password: '' }));
+    } catch (error) {
+      notify(error.message || 'Sign-out failed.', 'error');
     } finally {
       setLoading(false);
     }
@@ -210,14 +225,14 @@ export const ToolsAdmin = () => {
   const attachUploadedZips = async (body, files) => {
     const count = files.length;
     setZipProgress({ count, percent: 0 });
-    const ids = await uploadToolZips(files, getToken, (percent) => setZipProgress({ count, percent }));
+    const ids = await uploadToolZips(files, (percent) => setZipProgress({ count, percent }));
     ids.forEach((id) => body.append('uploadId', id));
     setZipProgress({ count, saving: true });
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (uploading) return;
+    if (uploading || !toolsReady) return;
     if (zipItems.length === 0) {
       notify('Please select at least one .zip tool file first.', 'error');
       return;
@@ -237,7 +252,6 @@ export const ToolsAdmin = () => {
       setUploading(true);
       const body = new FormData();
       await attachUploadedZips(body, zipItems.map((item) => item.file));
-      const token = await getToken();
       body.append('name', formData.name.trim() || cleanSlug);
       body.append('slug', cleanSlug);
       body.append('description', formData.description.trim());
@@ -249,7 +263,6 @@ export const ToolsAdmin = () => {
 
       const res = await fetch('/api/tools', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
         body,
       });
       const data = await res.json();
@@ -301,7 +314,6 @@ export const ToolsAdmin = () => {
         body.append('password', toolPassword);
         response = await fetch(url, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${await getToken()}` },
           body,
         });
       } finally {
@@ -310,7 +322,7 @@ export const ToolsAdmin = () => {
     } else {
       response = await fetch(url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getToken()}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: toolPassword }),
       });
     }
@@ -325,14 +337,12 @@ export const ToolsAdmin = () => {
   const handleRemoveSingleArchive = async (tool, archive) => {
     if (!window.confirm(`Remove "${archive.fileName}" from "${tool.name}"?`)) return;
     try {
-      const token = await getToken();
       const res = await fetch(
         `/api/tools/${encodeURIComponent(tool.slug)}?archive=${encodeURIComponent(
           archive.safeFileName
         )}`,
         {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
         }
       );
       const data = await res.json();
@@ -346,12 +356,10 @@ export const ToolsAdmin = () => {
 
   const togglePublish = async (tool) => {
     try {
-      const token = await getToken();
       const res = await fetch(`/api/tools/${encodeURIComponent(tool.slug)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ published: !tool.published }),
       });
@@ -367,10 +375,8 @@ export const ToolsAdmin = () => {
   const handleDelete = async (tool) => {
     if (!window.confirm(`Delete "${tool.name}" and all its server .zip files?`)) return;
     try {
-      const token = await getToken();
       const res = await fetch(`/api/tools/${encodeURIComponent(tool.slug)}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
@@ -397,7 +403,7 @@ export const ToolsAdmin = () => {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!signedInAs) {
     return (
       <>
         <Helmet>
@@ -427,20 +433,23 @@ export const ToolsAdmin = () => {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Email</label>
+                <label htmlFor="tools-admin-username" className="block text-sm font-medium mb-2">Username</label>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="tools-admin-username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
-                  placeholder="admin@example.com"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Password</label>
+                <label htmlFor="tools-admin-password" className="block text-sm font-medium mb-2">Password</label>
                 <input
+                  id="tools-admin-password"
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
@@ -499,9 +508,7 @@ export const ToolsAdmin = () => {
               </Link>
               <div>
                 <h1 className="text-2xl font-bold">Tools Manager</h1>
-                {currentUser && (
-                  <p className="text-sm text-gray-400">Signed in as {currentUser.email}</p>
-                )}
+                <p className="text-sm text-gray-400">Signed in as {signedInAs}</p>
               </div>
             </div>
 
@@ -514,7 +521,7 @@ export const ToolsAdmin = () => {
               </Link>
               <button
                 onClick={() => loadTools()}
-                disabled={loading}
+                disabled={loading || uploading}
                 className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 px-4 py-2 rounded-lg text-sm transition-colors"
               >
                 {loading ? 'Loading...' : 'Refresh'}
@@ -531,6 +538,11 @@ export const ToolsAdmin = () => {
         </header>
 
         <main className="max-w-6xl mx-auto px-6 py-8 space-y-10">
+          {toolsAccessError && (
+            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-950/40 p-4">
+              <p>{toolsAccessError.message}</p>
+            </div>
+          )}
           <div className="p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
             <h2 className="text-base font-semibold text-blue-300">
               Password-protected ZIPs
@@ -740,7 +752,7 @@ export const ToolsAdmin = () => {
 
                 <button
                   type="submit"
-                  disabled={uploading || zipItems.length === 0}
+                  disabled={!toolsReady || uploading || zipItems.length === 0}
                   className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800/60 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg font-medium transition-colors"
                 >
                   {uploading
@@ -756,7 +768,7 @@ export const ToolsAdmin = () => {
             <h2 className="text-xl font-bold mb-4">Uploaded Tools ({tools.length})</h2>
             {loading && tools.length === 0 ? (
               <div className="text-center py-8 text-gray-400">Loading tools...</div>
-            ) : tools.length === 0 ? (
+            ) : !toolsReady ? null : tools.length === 0 ? (
               <div className="text-center py-10 bg-white/5 border border-white/10 rounded-xl text-gray-400">
                 No tools uploaded yet. Upload your first .zip package(s) above.
               </div>
@@ -839,7 +851,6 @@ export const ToolsAdmin = () => {
                           {tool.passwordProtected && (
                             <ToolDownloadButton
                               slug={tool.slug}
-                              getToken={getToken}
                               className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-sm transition-colors"
                             >
                               {archives.length > 1 ? 'Download All' : 'Download ZIP'}
@@ -878,7 +889,6 @@ export const ToolsAdmin = () => {
                                 <ToolDownloadButton
                                   slug={tool.slug}
                                   file={arc.safeFileName}
-                                  getToken={getToken}
                                   className="text-emerald-400 hover:text-emerald-300"
                                 >
                                   Download

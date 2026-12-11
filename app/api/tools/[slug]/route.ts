@@ -11,7 +11,7 @@ import {
 } from "../../../../lib/toolsStorage";
 import { withToolArchives } from "../../../../lib/toolUploads";
 import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../../../lib/toolPassword";
-import { verifyToolsAdminRequest } from "../../../../lib/verifyAdminToken";
+import { getToolsAdminAccess, verifyToolsAdminRequest } from "../../../../lib/toolsAdminSession";
 
 export const runtime = "nodejs";
 
@@ -27,7 +27,7 @@ export async function GET(
     }
 
     if (!tool.published) {
-      const admin = await verifyToolsAdminRequest(req);
+      const admin = verifyToolsAdminRequest(req);
       if (!admin) {
         return NextResponse.json({ error: "Tool not found" }, { status: 404 });
       }
@@ -49,14 +49,12 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyToolsAdminRequest(req);
-    if (!admin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const access = await getToolsAdminAccess(req);
+    if (access.response) return access.response;
 
     const { slug } = await context.params;
     const formData = await req.formData();
-    const updated = await withToolArchives(formData, admin.localId, async (archives) => {
+    const updated = await withToolArchives(formData, access.user.localId, async (archives) => {
       if (!archives.length) throw new ToolAccessError("Please select at least one .zip file to add.", 400);
       const tool = await addArchivesToTool(slug, archives, formData.get("password"));
       if (!tool) throw new ToolAccessError("Tool not found.", 404);
@@ -75,10 +73,8 @@ export async function PATCH(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyToolsAdminRequest(req);
-    if (!admin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const access = await getToolsAdminAccess(req);
+    if (access.response) return access.response;
 
     const { slug } = await context.params;
     const body = await req.json();
@@ -124,10 +120,8 @@ export async function DELETE(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyToolsAdminRequest(req);
-    if (!admin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const access = await getToolsAdminAccess(req);
+    if (access.response) return access.response;
 
     const { slug } = await context.params;
     const { searchParams } = new URL(req.url);

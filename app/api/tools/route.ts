@@ -8,7 +8,7 @@ import {
 } from "../../../lib/toolsStorage";
 import { withToolArchives } from "../../../lib/toolUploads";
 import { isToolPassword, TOOL_PASSWORD_INVALID_MESSAGE } from "../../../lib/toolPassword";
-import { verifyToolsAdminRequest } from "../../../lib/verifyAdminToken";
+import { getToolsAdminAccess } from "../../../lib/toolsAdminSession";
 
 export const runtime = "nodejs";
 
@@ -18,10 +18,8 @@ export async function GET(req: Request) {
     const includeAll = searchParams.get("all") === "1";
 
     if (includeAll) {
-      const admin = await verifyToolsAdminRequest(req);
-      if (!admin) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-      }
+      const access = await getToolsAdminAccess(req);
+      if (access.response) return access.response;
       const allTools = await readToolsManifest();
       return NextResponse.json({ tools: allTools.map(getToolMetadata) }, {
         headers: { "Cache-Control": "private, no-store" },
@@ -40,17 +38,15 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const admin = await verifyToolsAdminRequest(req);
-    if (!admin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const access = await getToolsAdminAccess(req);
+    if (access.response) return access.response;
 
     const formData = await req.formData();
     const password = formData.get("password");
     if (!isToolPassword(password)) {
       return NextResponse.json({ error: TOOL_PASSWORD_INVALID_MESSAGE }, { status: 400 });
     }
-    const record = await withToolArchives(formData, admin.localId, async (archives) => {
+    const record = await withToolArchives(formData, access.user.localId, async (archives) => {
       if (!archives.length) throw new ToolAccessError("Please attach at least one .zip tool file.", 400);
 
       const name = String(formData.get("name") || "").trim() || archives[0].fileName.replace(/\.zip$/i, "");

@@ -12,7 +12,7 @@ import {
   readToolZipBuffer,
   ToolAccessError,
 } from "../../../../../lib/toolsStorage";
-import { verifyToolsAdminRequest } from "../../../../../lib/verifyAdminToken";
+import { verifyToolsAdminRequest } from "../../../../../lib/toolsAdminSession";
 
 export const runtime = "nodejs";
 
@@ -23,7 +23,7 @@ export async function POST(
   try {
     const { slug } = await context.params;
     const tool = await getToolBySlug(slug);
-    if (!tool || (!tool.published && !(await verifyToolsAdminRequest(req)))) {
+    if (!tool || (!tool.published && !verifyToolsAdminRequest(req))) {
       throw new ToolAccessError("Tool not found.", 404);
     }
 

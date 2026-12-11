@@ -1,21 +1,21 @@
 import Uppy from "@uppy/core";
-import Tus from "@uppy/tus";
+import Tus, { type TusBody } from "@uppy/tus";
 import { TOOL_UPLOAD_ENDPOINT, TOOL_UPLOAD_MAX_BYTES } from "../../lib/toolUploadConfig";
 
 export async function uploadToolZips(
   files: File[],
-  getToken: () => Promise<string>,
   onProgress: (percentage: number) => void
 ): Promise<string[]> {
-  const uppy = new Uppy({
+  const uppy = new Uppy<Record<string, unknown>, TusBody>({
     id: "tool-zips",
     restrictions: { allowedFileTypes: [".zip"], maxFileSize: TOOL_UPLOAD_MAX_BYTES },
   }).use(Tus, {
     endpoint: TOOL_UPLOAD_ENDPOINT,
     chunkSize: 4 * 1024 * 1024,
     limit: 2,
-    async onBeforeRequest(request) {
-      request.setHeader("Authorization", `Bearer ${await getToken()}`);
+    onShouldRetry(error, _attempt, _options, next) {
+      const status = error.originalResponse?.getStatus();
+      return status !== 401 && status !== 403 && next(error);
     },
   });
   const totalBytes = files.reduce((total, file) => total + file.size, 0);
@@ -32,6 +32,23 @@ export async function uploadToolZips(
       name: file.name, type: file.type, data: file, source: "Tools Manager",
     }));
     const result = await uppy.upload();
+    const failed = result?.failed?.[0];
+    if (failed) {
+      const xhr = failed.response?.body?.xhr;
+      let serverError: unknown;
+      if (xhr?.responseText) {
+        try {
+          serverError = JSON.parse(xhr.responseText)?.error;
+        } catch {
+          // Tus can also return plain-text errors.
+        }
+      }
+      if (typeof serverError === "string" && serverError) throw new Error(serverError);
+      if (xhr?.status === 401 || xhr?.status === 403) {
+        throw new Error("The server denied upload access. Refresh Tools Manager to check your account.");
+      }
+      if (xhr?.status === 413) throw new Error("The server rejected this ZIP because the upload was too large.");
+    }
     const completed = new Map(result?.successful?.map((file) => [file.id, file.uploadURL]));
     return ids.map((id) => {
       const url = completed.get(id);

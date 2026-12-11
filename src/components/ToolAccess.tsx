@@ -99,12 +99,10 @@ export function ToolPasswordDialog({
   );
 }
 
-async function submitPassword(url: string, password: string, getToken?: () => Promise<string>) {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (getToken) headers.set("Authorization", `Bearer ${await getToken()}`);
+async function submitPassword(url: string, password: string) {
   const response = await fetch(url, {
     method: "POST",
-    headers,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ password }),
     cache: "no-store",
   });
@@ -120,13 +118,11 @@ export function ToolDownloadButton({
   file,
   className,
   children,
-  getToken,
 }: {
   slug: string;
   file?: string;
   className: string;
   children: ReactNode;
-  getToken?: () => Promise<string>;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -143,7 +139,7 @@ export function ToolDownloadButton({
           onClose={() => setOpen(false)}
           onSubmit={async (password) => {
             const query = file ? `?file=${encodeURIComponent(file)}` : "";
-            const response = await submitPassword(`/api/tools/${encodeURIComponent(slug)}/download${query}`, password, getToken);
+            const response = await submitPassword(`/api/tools/${encodeURIComponent(slug)}/download${query}`, password);
             const objectUrl = URL.createObjectURL(await response.blob());
             const anchor = document.createElement("a");
             const fileName = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1];

@@ -3,3 +3,6 @@ dist/
 .next/
 public/sitemap.xml
 data/tools/
+.env
+.env.*
+!.env.example
