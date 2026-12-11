@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  parseZipFilesFromFormData,
   readToolsManifest,
   sanitizeSlug,
-  saveToolFromZip,
+  saveToolWithZips,
 } from "../../../lib/toolsStorage";
 import { verifyAdminRequest } from "../../../lib/verifyAdminToken";
 
@@ -40,23 +41,17 @@ export async function POST(req: Request) {
     }
 
     const formData = await req.formData();
-    const file = formData.get("file");
+    const archives = await parseZipFilesFromFormData(formData);
 
-    if (!(file instanceof File)) {
+    if (archives.length === 0) {
       return NextResponse.json(
-        { error: "A .zip tool file is required." },
+        { error: "Please attach at least one .zip tool file." },
         { status: 400 }
       );
     }
 
-    if (!file.name.toLowerCase().endsWith(".zip")) {
-      return NextResponse.json(
-        { error: "Only .zip archives are supported." },
-        { status: 400 }
-      );
-    }
-
-    const name = String(formData.get("name") || "").trim() || file.name.replace(/\.zip$/i, "");
+    const firstBaseName = archives[0].fileName.replace(/\.zip$/i, "");
+    const name = String(formData.get("name") || "").trim() || firstBaseName;
     const rawSlug = String(formData.get("slug") || name);
     const slug = sanitizeSlug(rawSlug);
     if (!slug) {
@@ -76,10 +71,7 @@ export async function POST(req: Request) {
       .filter(Boolean);
     const published = String(formData.get("published") ?? "true") !== "false";
 
-    const arrayBuffer = await file.arrayBuffer();
-    const zipBuffer = Buffer.from(arrayBuffer);
-
-    const record = await saveToolFromZip({
+    const record = await saveToolWithZips({
       slug,
       name,
       description,
@@ -87,14 +79,17 @@ export async function POST(req: Request) {
       version,
       tags,
       published,
-      zipFileName: file.name,
-      zipBuffer,
+      archives,
     });
 
     return NextResponse.json({ tool: record }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const status = message.includes("already exists") ? 409 : 500;
+    const status = message.includes("already exists")
+      ? 409
+      : message.includes("not a .zip")
+      ? 400
+      : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

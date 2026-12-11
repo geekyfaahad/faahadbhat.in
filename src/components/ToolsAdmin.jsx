@@ -36,6 +36,23 @@ function formatDate(iso) {
   });
 }
 
+function getToolArchives(tool) {
+  if (Array.isArray(tool.archives) && tool.archives.length > 0) {
+    return tool.archives;
+  }
+  return [
+    {
+      id: tool.zipFileName || `${tool.slug}.zip`,
+      fileName: tool.zipFileName || `${tool.slug}.zip`,
+      safeFileName: tool.zipFileName || `${tool.slug}.zip`,
+      size: tool.zipSize || 0,
+      hasWebApp: Boolean(tool.hasWebApp),
+      entryFile: tool.entryFile || null,
+      files: tool.files || [],
+    },
+  ];
+}
+
 export const ToolsAdmin = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
@@ -46,10 +63,10 @@ export const ToolsAdmin = () => {
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [addingToSlug, setAddingToSlug] = useState(null);
   const [notification, setNotification] = useState(null);
 
-  const [zipFile, setZipFile] = useState(null);
-  const [zipInspection, setZipInspection] = useState(null);
+  const [zipItems, setZipItems] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [formData, setFormData] = useState({
@@ -133,43 +150,65 @@ export const ToolsAdmin = () => {
     }
   };
 
-  const inspectZipFile = async (file) => {
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.zip')) {
-      notify('Please select a valid .zip file.', 'error');
-      return;
+  const inspectZipFiles = async (fileList) => {
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+
+    const parsed = [];
+    for (const file of incoming) {
+      if (!file.name.toLowerCase().endsWith('.zip')) {
+        notify(`Skipped "${file.name}" — only .zip files are supported.`, 'error');
+        continue;
+      }
+
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const paths = Object.entries(zip.files)
+          .filter(([, entry]) => !entry.dir)
+          .map(([p]) => p)
+          .filter((p) => !p.startsWith('__MACOSX/') && !p.split('/').some((s) => s.startsWith('.')));
+
+        const hasIndex = paths.some((p) => {
+          const lower = p.toLowerCase();
+          return (
+            lower === 'index.html' ||
+            lower === 'index.htm' ||
+            lower.endsWith('/index.html') ||
+            lower.endsWith('/index.htm')
+          );
+        });
+
+        parsed.push({
+          key: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
+          file,
+          fileCount: paths.length,
+          hasIndex,
+        });
+      } catch (error) {
+        console.error('Zip read error:', error);
+        notify(`Could not read "${file.name}". Ensure it is a valid .zip archive.`, 'error');
+      }
     }
 
-    try {
-      const zip = await JSZip.loadAsync(file);
-      const paths = Object.entries(zip.files)
-        .filter(([, entry]) => !entry.dir)
-        .map(([p]) => p)
-        .filter((p) => !p.startsWith('__MACOSX/') && !p.split('/').some((s) => s.startsWith('.')));
+    if (parsed.length === 0) return;
 
-      const hasIndex = paths.some((p) => {
-        const lower = p.toLowerCase();
-        return lower === 'index.html' || lower === 'index.htm' || lower.endsWith('/index.html') || lower.endsWith('/index.htm');
-      });
+    setZipItems((prev) => [...prev, ...parsed]);
+    const firstBase = parsed[0].file.name.replace(/\.zip$/i, '');
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || firstBase.replace(/[-_]+/g, ' '),
+      slug: slugTouched ? prev.slug : toSlug(prev.name || firstBase),
+    }));
+  };
 
-      const baseName = file.name.replace(/\.zip$/i, '');
-      setZipFile(file);
-      setZipInspection({ fileCount: paths.length, hasIndex });
-      setFormData((prev) => ({
-        ...prev,
-        name: prev.name || baseName.replace(/[-_]+/g, ' '),
-        slug: slugTouched ? prev.slug : toSlug(prev.name || baseName),
-      }));
-    } catch (error) {
-      console.error('Zip read error:', error);
-      notify('Could not inspect .zip archive. Ensure it is a valid zip file.', 'error');
-    }
+  const removeQueuedZip = (key) => {
+    setZipItems((prev) => prev.filter((item) => item.key !== key));
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!zipFile) {
-      notify('Please select a .zip tool file first.', 'error');
+    if (zipItems.length === 0) {
+      notify('Please select at least one .zip tool file first.', 'error');
       return;
     }
 
@@ -183,7 +222,9 @@ export const ToolsAdmin = () => {
       setUploading(true);
       const token = await getToken();
       const body = new FormData();
-      body.append('file', zipFile);
+      for (const item of zipItems) {
+        body.append('files', item.file);
+      }
       body.append('name', formData.name.trim() || cleanSlug);
       body.append('slug', cleanSlug);
       body.append('description', formData.description.trim());
@@ -200,8 +241,7 @@ export const ToolsAdmin = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
 
-      setZipFile(null);
-      setZipInspection(null);
+      setZipItems([]);
       setSlugTouched(false);
       setFormData({
         name: '',
@@ -213,11 +253,67 @@ export const ToolsAdmin = () => {
         published: true,
       });
       await loadTools();
-      notify(`Uploaded "${data.tool.name}" directly to server storage.`);
+      notify(
+        `Uploaded "${data.tool.name}" (${zipItems.length} ZIP${zipItems.length > 1 ? 's' : ''}) to server storage.`
+      );
     } catch (error) {
       notify(error.message || 'Failed to upload tool.', 'error');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleAddMoreZips = async (slug, fileList) => {
+    const incoming = Array.from(fileList || []).filter((f) =>
+      f.name.toLowerCase().endsWith('.zip')
+    );
+    if (incoming.length === 0) {
+      notify('Please select valid .zip file(s).', 'error');
+      return;
+    }
+
+    try {
+      setAddingToSlug(slug);
+      const token = await getToken();
+      const body = new FormData();
+      for (const file of incoming) {
+        body.append('files', file);
+      }
+      const res = await fetch(`/api/tools/${encodeURIComponent(slug)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to add ZIP(s)');
+      await loadTools();
+      notify(`Added ${incoming.length} ZIP file(s) to "${data.tool.name}".`);
+    } catch (error) {
+      notify(error.message || 'Could not add ZIP file(s).', 'error');
+    } finally {
+      setAddingToSlug(null);
+    }
+  };
+
+  const handleRemoveSingleArchive = async (tool, archive) => {
+    if (!window.confirm(`Remove "${archive.fileName}" from "${tool.name}"?`)) return;
+    try {
+      const token = await getToken();
+      const res = await fetch(
+        `/api/tools/${encodeURIComponent(tool.slug)}?archive=${encodeURIComponent(
+          archive.safeFileName
+        )}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to remove archive');
+      await loadTools();
+      notify(`Removed "${archive.fileName}".`);
+    } catch (error) {
+      notify(error.message || 'Could not remove archive.', 'error');
     }
   };
 
@@ -242,7 +338,7 @@ export const ToolsAdmin = () => {
   };
 
   const handleDelete = async (tool) => {
-    if (!window.confirm(`Delete "${tool.name}" and its server .zip files?`)) return;
+    if (!window.confirm(`Delete "${tool.name}" and all its server .zip files?`)) return;
     try {
       const token = await getToken();
       const res = await fetch(`/api/tools/${encodeURIComponent(tool.slug)}`, {
@@ -339,6 +435,8 @@ export const ToolsAdmin = () => {
     );
   }
 
+  const totalQueuedSize = zipItems.reduce((sum, i) => sum + i.file.size, 0);
+
   return (
     <>
       <Helmet>
@@ -406,23 +504,22 @@ export const ToolsAdmin = () => {
         </header>
 
         <main className="max-w-6xl mx-auto px-6 py-8 space-y-10">
-          {/* Server Storage Info Banner */}
           <div className="p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
             <h2 className="text-base font-semibold text-blue-300">
-              Server-Local ZIP Storage (data/tools/)
+              Server-Local Multi-ZIP Storage (data/tools/)
             </h2>
             <p className="text-sm text-gray-300 mt-1">
-              Uploaded .zip packages are saved directly on this website&apos;s server disk (not
-              Firebase). Archives with an <code className="text-blue-200">index.html</code> are
-              automatically extracted and served live at{' '}
-              <code className="text-blue-200">/tools/&lt;slug&gt;</code>, and every tool also
-              provides a direct ZIP download.
+              Upload one or multiple .zip files (e.g. theme + plugin/companion zips) directly onto
+              this website&apos;s server disk. Any archive containing an{' '}
+              <code className="text-blue-200">index.html</code> also runs live at{' '}
+              <code className="text-blue-200">/tools/&lt;slug&gt;</code>, and every ZIP is
+              downloadable individually or bundled together.
             </p>
           </div>
 
           {/* Upload Form */}
           <section className="bg-white/5 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-bold mb-6">Upload New Tool (.zip)</h2>
+            <h2 className="text-xl font-bold mb-6">Upload New Tool (.zip files)</h2>
 
             <form onSubmit={handleUpload} className="space-y-5">
               <div
@@ -434,8 +531,9 @@ export const ToolsAdmin = () => {
                 onDrop={(e) => {
                   e.preventDefault();
                   setIsDragging(false);
-                  const dropped = e.dataTransfer.files?.[0];
-                  if (dropped) inspectZipFile(dropped);
+                  if (e.dataTransfer.files?.length) {
+                    inspectZipFiles(e.dataTransfer.files);
+                  }
                 }}
                 className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
                   isDragging
@@ -446,40 +544,66 @@ export const ToolsAdmin = () => {
                 <input
                   id="tool-zip-input"
                   type="file"
+                  multiple
                   accept=".zip,application/zip"
                   onChange={(e) => {
-                    const selected = e.target.files?.[0];
-                    if (selected) inspectZipFile(selected);
+                    if (e.target.files?.length) {
+                      inspectZipFiles(e.target.files);
+                      e.target.value = '';
+                    }
                   }}
                   className="hidden"
                 />
                 <label htmlFor="tool-zip-input" className="cursor-pointer block">
-                  {zipFile ? (
-                    <div className="space-y-1">
-                      <p className="text-base font-semibold text-white">{zipFile.name}</p>
-                      <p className="text-xs text-gray-400">
-                        {formatBytes(zipFile.size)}
-                        {zipInspection &&
-                          ` · ${zipInspection.fileCount} file(s) · ${
-                            zipInspection.hasIndex
-                              ? 'Web App (index.html detected) + ZIP Download'
-                              : 'Downloadable ZIP Package'
-                          }`}
-                      </p>
-                      <p className="text-xs text-[#f27b53] pt-1">Click to choose a different .zip</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-white">
-                        Drop your tool .zip archive here, or click to browse
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Supports standalone HTML/CSS/JS web tools or downloadable scripts/packages
-                      </p>
-                    </div>
-                  )}
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-white">
+                      {zipItems.length > 0
+                        ? `Click or drop here to add more .zip files (${zipItems.length} selected · ${formatBytes(totalQueuedSize)})`
+                        : 'Drop one or multiple .zip files here, or click to select'}
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      You can select multiple .zip packages together (e.g. theme.zip + plugin.zip)
+                    </p>
+                  </div>
                 </label>
               </div>
+
+              {zipItems.length > 0 && (
+                <div className="bg-black/25 border border-white/10 rounded-lg p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-gray-400 px-1">
+                    <span>Queued ZIP Archives ({zipItems.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => setZipItems([])}
+                      className="text-red-400 hover:text-red-300"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                  {zipItems.map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-md px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-white truncate">{item.file.name}</p>
+                        <p className="text-gray-400">
+                          {formatBytes(item.file.size)} · {item.fileCount} file(s) ·{' '}
+                          {item.hasIndex ? 'Web App (index.html)' : 'Downloadable ZIP'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeQueuedZip(item.key)}
+                        aria-label={`Remove ${item.file.name}`}
+                        className="text-gray-400 hover:text-red-400 px-2 py-1 text-sm"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -495,7 +619,7 @@ export const ToolsAdmin = () => {
                         slug: slugTouched ? prev.slug : toSlug(nextName),
                       }));
                     }}
-                    placeholder="e.g. JSON Formatter Pro"
+                    placeholder="e.g. Dream Wonder Holidays Theme"
                     className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                     required
                   />
@@ -509,7 +633,7 @@ export const ToolsAdmin = () => {
                       setSlugTouched(true);
                       setFormData((prev) => ({ ...prev, slug: toSlug(e.target.value) }));
                     }}
-                    placeholder="json-formatter-pro"
+                    placeholder="dream-wonder-holidays-theme"
                     className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                     required
                   />
@@ -526,7 +650,7 @@ export const ToolsAdmin = () => {
                     type="text"
                     value={formData.category}
                     onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-                    placeholder="Utility, Developer Tool, AI..."
+                    placeholder="Utility, WordPress, Theme, AI..."
                     className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                   />
                 </div>
@@ -546,7 +670,7 @@ export const ToolsAdmin = () => {
                     type="text"
                     value={formData.tags}
                     onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
-                    placeholder="python, cli, json, automation"
+                    placeholder="wordpress, theme, plugin, travel"
                     className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                   />
                 </div>
@@ -560,7 +684,7 @@ export const ToolsAdmin = () => {
                     setFormData((prev) => ({ ...prev, description: e.target.value }))
                   }
                   rows={3}
-                  placeholder="Describe what this tool does and how to use it..."
+                  placeholder="Describe what this tool or bundle does and how to use it..."
                   className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
                 />
               </div>
@@ -580,10 +704,12 @@ export const ToolsAdmin = () => {
 
                 <button
                   type="submit"
-                  disabled={uploading || !zipFile}
+                  disabled={uploading || zipItems.length === 0}
                   className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800/60 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg font-medium transition-colors"
                 >
-                  {uploading ? 'Uploading to server...' : 'Upload Tool ZIP'}
+                  {uploading
+                    ? 'Uploading to server...'
+                    : `Upload ${zipItems.length || ''} ZIP${zipItems.length === 1 ? '' : 's'}`.trim()}
                 </button>
               </div>
             </form>
@@ -596,77 +722,135 @@ export const ToolsAdmin = () => {
               <div className="text-center py-8 text-gray-400">Loading tools...</div>
             ) : tools.length === 0 ? (
               <div className="text-center py-10 bg-white/5 border border-white/10 rounded-xl text-gray-400">
-                No tools uploaded yet. Upload your first .zip package above.
+                No tools uploaded yet. Upload your first .zip package(s) above.
               </div>
             ) : (
               <div className="space-y-4">
-                {tools.map((tool) => (
-                  <div
-                    key={tool.slug}
-                    className="bg-white/5 border border-white/10 rounded-lg p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <h3 className="text-lg font-semibold">{tool.name}</h3>
-                        <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-gray-300">
-                          v{tool.version}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded text-xs ${
-                            tool.published
-                              ? 'bg-green-600 text-white'
-                              : 'bg-yellow-600 text-white'
-                          }`}
-                        >
-                          {tool.published ? 'Published' : 'Draft'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-xs bg-blue-600/30 text-blue-200 border border-blue-500/30">
-                          {tool.hasWebApp ? 'Web App + ZIP' : 'ZIP Package'}
-                        </span>
-                      </div>
-                      {tool.description && (
-                        <p className="text-sm text-gray-300 mb-2">{tool.description}</p>
-                      )}
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
-                        <span>/tools/{tool.slug}</span>
-                        <span>{tool.category}</span>
-                        <span>{formatBytes(tool.zipSize)}</span>
-                        <span>{tool.files?.length || 0} file(s)</span>
-                        <span>{formatDate(tool.createdAt)}</span>
-                      </div>
-                    </div>
+                {tools.map((tool) => {
+                  const archives = getToolArchives(tool);
+                  return (
+                    <div
+                      key={tool.slug}
+                      className="bg-white/5 border border-white/10 rounded-lg p-5 space-y-4"
+                    >
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <h3 className="text-lg font-semibold">{tool.name}</h3>
+                            <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-gray-300">
+                              v{tool.version}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded text-xs ${
+                                tool.published
+                                  ? 'bg-green-600 text-white'
+                                  : 'bg-yellow-600 text-white'
+                              }`}
+                            >
+                              {tool.published ? 'Published' : 'Draft'}
+                            </span>
+                            <span className="px-2 py-0.5 rounded text-xs bg-blue-600/30 text-blue-200 border border-blue-500/30">
+                              {archives.length} ZIP{archives.length === 1 ? '' : 's'}
+                              {tool.hasWebApp ? ' · Web App' : ''}
+                            </span>
+                          </div>
+                          {tool.description && (
+                            <p className="text-sm text-gray-300 mb-2">{tool.description}</p>
+                          )}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
+                            <span>/tools/{tool.slug}</span>
+                            <span>{tool.category}</span>
+                            <span>{formatBytes(tool.zipSize)} total</span>
+                            <span>{formatDate(tool.createdAt)}</span>
+                          </div>
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {tool.published && (
-                        <Link
-                          href={`/tools/${tool.slug}`}
-                          className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded text-sm transition-colors"
-                        >
-                          Open
-                        </Link>
-                      )}
-                      <a
-                        href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
-                        download
-                        className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-sm transition-colors"
-                      >
-                        Download ZIP
-                      </a>
-                      <button
-                        onClick={() => togglePublish(tool)}
-                        className="bg-yellow-600 hover:bg-yellow-700 px-3 py-1.5 rounded text-sm transition-colors"
-                      >
-                        {tool.published ? 'Unpublish' : 'Publish'}
-                      </button>
-                      <button
-                        onClick={() => handleDelete(tool)}
-                        className="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-sm transition-colors"
-                      >
-                        Delete
-                      </button>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded text-sm transition-colors">
+                            {addingToSlug === tool.slug ? 'Adding...' : '+ Add ZIP(s)'}
+                            <input
+                              type="file"
+                              multiple
+                              accept=".zip,application/zip"
+                              disabled={addingToSlug === tool.slug}
+                              onChange={(e) => {
+                                if (e.target.files?.length) {
+                                  handleAddMoreZips(tool.slug, e.target.files);
+                                  e.target.value = '';
+                                }
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+                          {tool.published && (
+                            <Link
+                              href={`/tools/${tool.slug}`}
+                              className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded text-sm transition-colors"
+                            >
+                              Open
+                            </Link>
+                          )}
+                          <a
+                            href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
+                            download
+                            className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-sm transition-colors"
+                          >
+                            {archives.length > 1 ? 'Download All' : 'Download ZIP'}
+                          </a>
+                          <button
+                            onClick={() => togglePublish(tool)}
+                            className="bg-yellow-600 hover:bg-yellow-700 px-3 py-1.5 rounded text-sm transition-colors"
+                          >
+                            {tool.published ? 'Unpublish' : 'Publish'}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(tool)}
+                            className="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-sm transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Attached ZIP archives list */}
+                      <div className="border-t border-white/10 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {archives.map((arc) => (
+                          <div
+                            key={arc.safeFileName}
+                            className="flex items-center justify-between gap-2 bg-black/25 border border-white/10 rounded-md px-3 py-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-mono text-gray-200 truncate">{arc.fileName}</p>
+                              <p className="text-gray-400">
+                                {formatBytes(arc.size)} · {arc.files?.length || 0} file(s)
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <a
+                                href={`/api/tools/${encodeURIComponent(
+                                  tool.slug
+                                )}/download?file=${encodeURIComponent(arc.safeFileName)}`}
+                                download
+                                className="text-emerald-400 hover:text-emerald-300"
+                              >
+                                Download
+                              </a>
+                              {archives.length > 1 && (
+                                <button
+                                  onClick={() => handleRemoveSingleArchive(tool, arc)}
+                                  aria-label={`Remove ${arc.fileName}`}
+                                  className="text-gray-400 hover:text-red-400 px-1 text-sm"
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

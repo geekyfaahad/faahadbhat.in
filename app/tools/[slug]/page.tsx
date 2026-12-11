@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../../../src/components/SiteHeader";
-import { getToolBySlug } from "../../../lib/toolsStorage";
+import { getToolArchives, getToolBySlug } from "../../../lib/toolsStorage";
 
 export const dynamic = "force-dynamic";
 
@@ -41,8 +41,9 @@ export default async function ToolDetailPage({
     notFound();
   }
 
+  const archives = getToolArchives(tool);
   const appUrl = `/tools/${encodeURIComponent(tool.slug)}/app`;
-  const downloadUrl = `/api/tools/${encodeURIComponent(tool.slug)}/download`;
+  const downloadAllUrl = `/api/tools/${encodeURIComponent(tool.slug)}/download`;
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white">
@@ -65,7 +66,9 @@ export default async function ToolDetailPage({
               <span className="text-gray-600">•</span>
               <span className="text-gray-400">v{tool.version}</span>
               <span className="text-gray-600">•</span>
-              <span className="text-gray-400">{formatBytes(tool.zipSize)}</span>
+              <span className="text-gray-400">
+                {archives.length} ZIP{archives.length === 1 ? "" : "s"} · {formatBytes(tool.zipSize)}
+              </span>
             </div>
             <h1 className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-white">
               {tool.name}
@@ -89,11 +92,11 @@ export default async function ToolDetailPage({
               </a>
             )}
             <a
-              href={downloadUrl}
+              href={downloadAllUrl}
               download
               className="bg-[#f27b53] hover:bg-[#e16a42] text-white font-medium px-4 py-2 rounded-lg transition-colors"
             >
-              Download ZIP
+              {archives.length > 1 ? `Download All (${archives.length} ZIPs)` : "Download ZIP"}
             </a>
           </div>
         </div>
@@ -108,6 +111,38 @@ export default async function ToolDetailPage({
             />
           </div>
         )}
+
+        {/* Included ZIP Archives */}
+        <section className="mb-6 bg-white/[0.03] border border-white/10 rounded-xl p-5 font-satoshi">
+          <h2 className="text-sm font-semibold text-white mb-3">
+            ZIP Packages ({archives.length})
+          </h2>
+          <div className="space-y-2.5">
+            {archives.map((arc) => (
+              <div
+                key={arc.safeFileName}
+                className="flex flex-wrap items-center justify-between gap-3 bg-white/[0.03] border border-white/10 rounded-lg px-4 py-3 text-sm"
+              >
+                <div className="min-w-0">
+                  <p className="font-mono text-white text-xs sm:text-sm truncate">{arc.fileName}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    {formatBytes(arc.size)} · {arc.files.length} file
+                    {arc.files.length === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <a
+                  href={`/api/tools/${encodeURIComponent(
+                    tool.slug
+                  )}/download?file=${encodeURIComponent(arc.safeFileName)}`}
+                  download
+                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-1.5 rounded-md transition-colors shrink-0"
+                >
+                  Download ZIP
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <section className="bg-white/[0.03] border border-white/10 rounded-xl p-5 font-satoshi">
           <h2 className="text-sm font-semibold text-white mb-3">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "../../src/components/SiteHeader";
-import { readToolsManifest } from "../../lib/toolsStorage";
+import { getToolArchives, readToolsManifest } from "../../lib/toolsStorage";
 
 export const dynamic = "force-dynamic";
 
@@ -49,57 +49,61 @@ export default async function ToolsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {tools.map((tool) => (
-              <div
-                key={tool.slug}
-                className="bg-white/[0.04] border border-white/10 rounded-xl p-5 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="text-xs uppercase tracking-wider text-[#f27b53] font-satoshi">
-                      {tool.category}
-                    </span>
-                    <span className="text-xs text-gray-400 font-satoshi">
-                      v{tool.version} · {formatBytes(tool.zipSize)}
-                    </span>
-                  </div>
-                  <h2 className="text-lg font-semibold text-white font-satoshi">{tool.name}</h2>
-                  {tool.description && (
-                    <p className="mt-2 text-sm text-gray-300 leading-relaxed font-satoshi">
-                      {tool.description}
-                    </p>
-                  )}
-                  {tool.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                      {tool.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-gray-300 font-satoshi"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+            {tools.map((tool) => {
+              const archives = getToolArchives(tool);
+              return (
+                <div
+                  key={tool.slug}
+                  className="bg-white/[0.04] border border-white/10 rounded-xl p-5 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="text-xs uppercase tracking-wider text-[#f27b53] font-satoshi">
+                        {tool.category}
+                      </span>
+                      <span className="text-xs text-gray-400 font-satoshi">
+                        v{tool.version} · {archives.length} ZIP{archives.length === 1 ? "" : "s"} ·{" "}
+                        {formatBytes(tool.zipSize)}
+                      </span>
                     </div>
-                  )}
-                </div>
+                    <h2 className="text-lg font-semibold text-white font-satoshi">{tool.name}</h2>
+                    {tool.description && (
+                      <p className="mt-2 text-sm text-gray-300 leading-relaxed font-satoshi">
+                        {tool.description}
+                      </p>
+                    )}
+                    {tool.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {tool.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-gray-300 font-satoshi"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
-                <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-satoshi">
-                  <Link
-                    href={`/tools/${tool.slug}`}
-                    className="text-white hover:text-[#f27b53] underline decoration-white/30 hover:decoration-[#f27b53] underline-offset-4 transition-colors"
-                  >
-                    {tool.hasWebApp ? "Launch Tool" : "View Details"} &rarr;
-                  </Link>
-                  <a
-                    href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
-                    download
-                    className="text-gray-300 hover:text-white transition-colors"
-                  >
-                    Download ZIP
-                  </a>
+                  <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-satoshi">
+                    <Link
+                      href={`/tools/${tool.slug}`}
+                      className="text-white hover:text-[#f27b53] underline decoration-white/30 hover:decoration-[#f27b53] underline-offset-4 transition-colors"
+                    >
+                      {tool.hasWebApp ? "Launch Tool" : "View & Download"} &rarr;
+                    </Link>
+                    <a
+                      href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
+                      download
+                      className="text-gray-300 hover:text-white transition-colors"
+                    >
+                      {archives.length > 1 ? `Download All (${archives.length} ZIPs)` : "Download ZIP"}
+                    </a>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
