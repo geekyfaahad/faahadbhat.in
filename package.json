@@ -28,6 +28,7 @@
     "@editorjs/table": "^2.4.5",
     "@editorjs/underline": "^1.2.1",
     "@editorjs/warning": "^1.4.1",
+    "@zip.js/zip.js": "2.25.1",
     "firebase": "^12.1.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.344.0",

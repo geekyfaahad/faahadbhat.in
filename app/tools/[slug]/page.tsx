@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../../../src/components/SiteHeader";
+import { ToolDownloadButton, ToolPreview } from "../../../src/components/ToolAccess";
 import { getToolArchives, getToolBySlug } from "../../../lib/toolsStorage";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +43,6 @@ export default async function ToolDetailPage({
   }
 
   const archives = getToolArchives(tool);
-  const appUrl = `/tools/${encodeURIComponent(tool.slug)}/app`;
-  const downloadAllUrl = `/api/tools/${encodeURIComponent(tool.slug)}/download`;
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white">
@@ -81,35 +80,22 @@ export default async function ToolDetailPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0 font-satoshi text-sm">
-            {tool.hasWebApp && (
-              <a
-                href={appUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors"
+            {tool.encryption && (
+              <ToolDownloadButton
+                slug={tool.slug}
+                className="bg-[#f27b53] hover:bg-[#e16a42] text-[#15212e] font-bold px-4 py-2 rounded-lg transition-colors"
               >
-                Open Fullscreen &nearr;
-              </a>
+                {archives.length > 1 ? `Download All (${archives.length} ZIPs)` : "Download ZIP"}
+              </ToolDownloadButton>
             )}
-            <a
-              href={downloadAllUrl}
-              download
-              className="bg-[#f27b53] hover:bg-[#e16a42] text-white font-medium px-4 py-2 rounded-lg transition-colors"
-            >
-              {archives.length > 1 ? `Download All (${archives.length} ZIPs)` : "Download ZIP"}
-            </a>
           </div>
         </div>
 
-        {tool.hasWebApp && (
-          <div className="mb-8 rounded-xl overflow-hidden border border-white/15 bg-black/40 shadow-2xl">
-            <iframe
-              src={appUrl}
-              title={tool.name}
-              className="w-full h-[70vh] min-h-[480px] bg-white"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
-            />
-          </div>
+        {tool.hasWebApp && tool.encryption && <ToolPreview slug={tool.slug} name={tool.name} />}
+        {!tool.encryption && (
+          <p className="mb-6 rounded-lg border border-white/10 px-4 py-3 font-satoshi text-sm text-gray-300">
+            The owner needs to set a password before this tool can be opened or downloaded.
+          </p>
         )}
 
         {/* Included ZIP Archives */}
@@ -126,36 +112,23 @@ export default async function ToolDetailPage({
                 <div className="min-w-0">
                   <p className="font-mono text-white text-xs sm:text-sm truncate">{arc.fileName}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {formatBytes(arc.size)} · {arc.files.length} file
-                    {arc.files.length === 1 ? "" : "s"}
+                    {formatBytes(arc.size)}
                   </p>
                 </div>
-                <a
-                  href={`/api/tools/${encodeURIComponent(
-                    tool.slug
-                  )}/download?file=${encodeURIComponent(arc.safeFileName)}`}
-                  download
-                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-1.5 rounded-md transition-colors shrink-0"
-                >
-                  Download ZIP
-                </a>
+                {tool.encryption && (
+                  <ToolDownloadButton
+                    slug={tool.slug}
+                    file={arc.safeFileName}
+                    className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-1.5 rounded-md transition-colors shrink-0"
+                  >
+                    Download ZIP
+                  </ToolDownloadButton>
+                )}
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-white/[0.03] border border-white/10 rounded-xl p-5 font-satoshi">
-          <h2 className="text-sm font-semibold text-white mb-3">
-            Package Contents ({tool.files.length} file{tool.files.length === 1 ? "" : "s"})
-          </h2>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-gray-400">
-            {tool.files.map((file) => (
-              <li key={file} className="truncate font-mono">
-                {file}
-              </li>
-            ))}
-          </ul>
-        </section>
       </article>
     </main>
   );

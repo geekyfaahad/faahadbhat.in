@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteHeader } from "../../src/components/SiteHeader";
+import { ToolDownloadButton } from "../../src/components/ToolAccess";
 import { getToolArchives, readToolsManifest } from "../../lib/toolsStorage";
 
 export const dynamic = "force-dynamic";
@@ -86,21 +86,13 @@ export default async function ToolsPage() {
                     )}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-satoshi">
-                    <Link
-                      href={`/tools/${tool.slug}`}
-                      className="text-white hover:text-[#f27b53] underline decoration-white/30 hover:decoration-[#f27b53] underline-offset-4 transition-colors"
-                    >
-                      {tool.hasWebApp ? "Launch Tool" : "View & Download"} &rarr;
-                    </Link>
-                    <a
-                      href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
-                      download
-                      className="text-gray-300 hover:text-white transition-colors"
-                    >
-                      {archives.length > 1 ? `Download All (${archives.length} ZIPs)` : "Download ZIP"}
-                    </a>
-                  </div>
+                  {tool.encryption && (
+                    <div className="mt-5 pt-4 border-t border-white/10 text-xs sm:text-sm font-satoshi">
+                      <ToolDownloadButton slug={tool.slug} className="text-gray-300 hover:text-white transition-colors">
+                        Download All
+                      </ToolDownloadButton>
+                    </div>
+                  )}
                 </div>
               );
             })}

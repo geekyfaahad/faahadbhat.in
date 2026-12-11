@@ -42,3 +42,10 @@ export async function verifyAdminRequest(req: Request): Promise<VerifiedAdminUse
     return null;
   }
 }
+
+export async function verifyToolsAdminRequest(req: Request): Promise<VerifiedAdminUser | null> {
+  const allowedIds = (process.env.TOOLS_ADMIN_UIDS ?? "").split(",").map((id) => id.trim()).filter(Boolean);
+  if (!allowedIds.length) return null;
+  const user = await verifyAdminRequest(req);
+  return user && allowedIds.includes(user.localId) ? user : null;
+}

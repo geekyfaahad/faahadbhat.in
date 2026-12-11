@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import {
+  getToolMetadata,
   parseZipFilesFromFormData,
   readToolsManifest,
   sanitizeSlug,
   saveToolWithZips,
 } from "../../../lib/toolsStorage";
-import { verifyAdminRequest } from "../../../lib/verifyAdminToken";
+import { isToolPassword, TOOL_PASSWORD_LENGTH_MESSAGE } from "../../../lib/toolPassword";
+import { verifyToolsAdminRequest } from "../../../lib/verifyAdminToken";
 
 export const runtime = "nodejs";
 
@@ -15,16 +17,18 @@ export async function GET(req: Request) {
     const includeAll = searchParams.get("all") === "1";
 
     if (includeAll) {
-      const admin = await verifyAdminRequest(req);
+      const admin = await verifyToolsAdminRequest(req);
       if (!admin) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       const allTools = await readToolsManifest();
-      return NextResponse.json({ tools: allTools }, { status: 200 });
+      return NextResponse.json({ tools: allTools.map(getToolMetadata) }, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
     }
 
     const tools = (await readToolsManifest()).filter((t) => t.published);
-    return NextResponse.json({ tools }, { status: 200 });
+    return NextResponse.json({ tools: tools.map(getToolMetadata) });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to load tools", details: String(error) },
@@ -35,12 +39,16 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const admin = await verifyAdminRequest(req);
+    const admin = await verifyToolsAdminRequest(req);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const formData = await req.formData();
+    const password = formData.get("password");
+    if (!isToolPassword(password)) {
+      return NextResponse.json({ error: TOOL_PASSWORD_LENGTH_MESSAGE }, { status: 400 });
+    }
     const archives = await parseZipFilesFromFormData(formData);
 
     if (archives.length === 0) {
@@ -79,10 +87,11 @@ export async function POST(req: Request) {
       version,
       tags,
       published,
+      password,
       archives,
     });
 
-    return NextResponse.json({ tool: record }, { status: 201 });
+    return NextResponse.json({ tool: getToolMetadata(record) }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const status = message.includes("already exists")

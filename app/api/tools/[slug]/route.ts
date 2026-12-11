@@ -3,11 +3,15 @@ import {
   addArchivesToTool,
   deleteToolBySlug,
   getToolBySlug,
+  getToolMetadata,
   parseZipFilesFromFormData,
+  protectExistingTool,
   removeArchiveFromTool,
+  ToolAccessError,
   updateToolMetadata,
 } from "../../../../lib/toolsStorage";
-import { verifyAdminRequest } from "../../../../lib/verifyAdminToken";
+import { isToolPassword, TOOL_PASSWORD_LENGTH_MESSAGE } from "../../../../lib/toolPassword";
+import { verifyToolsAdminRequest } from "../../../../lib/verifyAdminToken";
 
 export const runtime = "nodejs";
 
@@ -23,13 +27,15 @@ export async function GET(
     }
 
     if (!tool.published) {
-      const admin = await verifyAdminRequest(req);
+      const admin = await verifyToolsAdminRequest(req);
       if (!admin) {
         return NextResponse.json({ error: "Tool not found" }, { status: 404 });
       }
     }
 
-    return NextResponse.json({ tool }, { status: 200 });
+    return NextResponse.json({ tool: getToolMetadata(tool) }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to load tool", details: String(error) },
@@ -43,7 +49,7 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyAdminRequest(req);
+    const admin = await verifyToolsAdminRequest(req);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -58,15 +64,15 @@ export async function POST(
       );
     }
 
-    const updated = await addArchivesToTool(slug, archives);
+    const updated = await addArchivesToTool(slug, archives, formData.get("password"));
     if (!updated) {
       return NextResponse.json({ error: "Tool not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ tool: updated }, { status: 200 });
+    return NextResponse.json({ tool: getToolMetadata(updated) });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: error instanceof ToolAccessError ? error.status : 500 });
   }
 }
 
@@ -75,13 +81,22 @@ export async function PATCH(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyAdminRequest(req);
+    const admin = await verifyToolsAdminRequest(req);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { slug } = await context.params;
     const body = await req.json();
+
+    if (body && Object.hasOwn(body, "password")) {
+      if (!isToolPassword(body.password)) {
+        return NextResponse.json({ error: TOOL_PASSWORD_LENGTH_MESSAGE }, { status: 400 });
+      }
+      const protectedTool = await protectExistingTool(slug, body.password);
+      if (!protectedTool) return NextResponse.json({ error: "Tool not found" }, { status: 404 });
+      return NextResponse.json({ tool: getToolMetadata(protectedTool) });
+    }
 
     const updates: Record<string, unknown> = {};
     if (typeof body.name === "string") updates.name = body.name.trim();
@@ -98,8 +113,11 @@ export async function PATCH(
       return NextResponse.json({ error: "Tool not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ tool: updated }, { status: 200 });
+    return NextResponse.json({ tool: getToolMetadata(updated) });
   } catch (error) {
+    if (error instanceof ToolAccessError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     return NextResponse.json(
       { error: "Failed to update tool", details: String(error) },
       { status: 500 }
@@ -112,7 +130,7 @@ export async function DELETE(
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const admin = await verifyAdminRequest(req);
+    const admin = await verifyToolsAdminRequest(req);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -126,7 +144,7 @@ export async function DELETE(
       if (!updated) {
         return NextResponse.json({ error: "Tool not found" }, { status: 404 });
       }
-      return NextResponse.json({ ok: true, tool: updated }, { status: 200 });
+      return NextResponse.json({ ok: true, tool: getToolMetadata(updated) }, { status: 200 });
     }
 
     const deleted = await deleteToolBySlug(slug);
@@ -137,6 +155,6 @@ export async function DELETE(
     return NextResponse.json({ ok: true, slug }, { status: 200 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: message }, { status: error instanceof ToolAccessError ? error.status : 400 });
   }
 }

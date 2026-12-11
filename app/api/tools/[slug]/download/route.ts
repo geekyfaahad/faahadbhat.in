@@ -1,79 +1,74 @@
 import { NextResponse } from "next/server";
+import { Uint8ArrayReader, Uint8ArrayWriter, ZipWriter } from "@zip.js/zip.js";
+import {
+  authorizeToolPassword,
+  TOOL_PRIVATE_HEADERS,
+  toolAccessErrorResponse,
+} from "../../../../../lib/toolsAccess";
 import {
   buildBundleZipBuffer,
   getToolArchives,
   getToolBySlug,
   readToolZipBuffer,
+  ToolAccessError,
 } from "../../../../../lib/toolsStorage";
-import { verifyAdminRequest } from "../../../../../lib/verifyAdminToken";
+import { verifyToolsAdminRequest } from "../../../../../lib/verifyAdminToken";
 
 export const runtime = "nodejs";
 
-export async function GET(
+export async function POST(
   req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
   try {
     const { slug } = await context.params;
     const tool = await getToolBySlug(slug);
-    if (!tool) {
-      return NextResponse.json({ error: "Tool not found" }, { status: 404 });
-    }
-
-    if (!tool.published) {
-      const admin = await verifyAdminRequest(req);
-      if (!admin) {
-        return NextResponse.json({ error: "Tool not found" }, { status: 404 });
-      }
+    if (!tool || (!tool.published && !(await verifyToolsAdminRequest(req)))) {
+      throw new ToolAccessError("Tool not found.", 404);
     }
 
     const { searchParams } = new URL(req.url);
     const requestedFile = searchParams.get("file");
-    const downloadAll = searchParams.get("all") === "1";
     const archives = getToolArchives(tool);
-
-    if (downloadAll || (!requestedFile && archives.length > 1)) {
-      const bundleBuf = await buildBundleZipBuffer(tool);
-      if (!bundleBuf) {
-        return NextResponse.json({ error: "Archive files missing" }, { status: 404 });
-      }
-      return new NextResponse(new Uint8Array(bundleBuf), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/zip",
-          "Content-Disposition": `attachment; filename="${tool.slug}-bundle.zip"`,
-          "Content-Length": String(bundleBuf.byteLength),
-          "X-Content-Type-Options": "nosniff",
-        },
-      });
-    }
+    const downloadAll = searchParams.get("all") === "1" || (!requestedFile && archives.length > 1);
+    const { password, dek } = await authorizeToolPassword(req, tool);
 
     const targetArchive = requestedFile
       ? archives.find((a) => a.safeFileName === requestedFile || a.fileName === requestedFile)
       : archives[0];
 
-    if (!targetArchive) {
-      return NextResponse.json({ error: "Requested archive not found" }, { status: 404 });
+    const download = downloadAll ? {
+      buffer: await buildBundleZipBuffer(tool, dek),
+      innerName: "bundle.zip",
+      fileName: `${tool.slug}-bundle.zip`,
+    } : {
+      buffer: targetArchive && await readToolZipBuffer(tool, targetArchive, dek),
+      innerName: "package.zip",
+      fileName: targetArchive?.safeFileName,
+    };
+    if (!download.buffer || !download.fileName) {
+      throw new ToolAccessError("Requested archive not found.", 404);
     }
 
-    const zipBuffer = await readToolZipBuffer(tool.slug, targetArchive.safeFileName);
-    if (!zipBuffer) {
-      return NextResponse.json({ error: "Archive file missing" }, { status: 404 });
-    }
+    // Encrypt the original ZIP as a single entry so its own file names are encrypted too.
+    const writer = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
+    await writer.add(
+      download.innerName,
+      new Uint8ArrayReader(download.buffer),
+      { password, encryptionStrength: 3, zipCrypto: false, level: 0 }
+    );
+    const encryptedZip = await writer.close();
 
-    return new NextResponse(new Uint8Array(zipBuffer), {
-      status: 200,
+    return new NextResponse(encryptedZip, {
       headers: {
+        ...TOOL_PRIVATE_HEADERS,
         "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="${targetArchive.safeFileName}"`,
-        "Content-Length": String(zipBuffer.byteLength),
+        "Content-Disposition": `attachment; filename="${encodeURIComponent(download.fileName)}"`,
+        "Content-Length": String(encryptedZip.byteLength),
         "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to download archive", details: String(error) },
-      { status: 500 }
-    );
+    return toolAccessErrorResponse(error, "Failed to download archive.");
   }
 }

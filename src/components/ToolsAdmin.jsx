@@ -4,6 +4,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Link from 'next/link';
 import JSZip from 'jszip';
+import { ToolDownloadButton, ToolPasswordDialog } from './ToolAccess';
+import {
+  isToolPassword,
+  TOOL_PASSWORD_LENGTH_MESSAGE,
+  TOOL_PASSWORD_MAX_LENGTH,
+  TOOL_PASSWORD_MIN_LENGTH,
+} from '../../lib/toolPassword';
 import {
   loginAdmin,
   logoutAdmin,
@@ -36,23 +43,6 @@ function formatDate(iso) {
   });
 }
 
-function getToolArchives(tool) {
-  if (Array.isArray(tool.archives) && tool.archives.length > 0) {
-    return tool.archives;
-  }
-  return [
-    {
-      id: tool.zipFileName || `${tool.slug}.zip`,
-      fileName: tool.zipFileName || `${tool.slug}.zip`,
-      safeFileName: tool.zipFileName || `${tool.slug}.zip`,
-      size: tool.zipSize || 0,
-      hasWebApp: Boolean(tool.hasWebApp),
-      entryFile: tool.entryFile || null,
-      files: tool.files || [],
-    },
-  ];
-}
-
 export const ToolsAdmin = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
@@ -63,7 +53,7 @@ export const ToolsAdmin = () => {
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [addingToSlug, setAddingToSlug] = useState(null);
+  const [passwordAction, setPasswordAction] = useState(null);
   const [notification, setNotification] = useState(null);
 
   const [zipItems, setZipItems] = useState([]);
@@ -76,6 +66,7 @@ export const ToolsAdmin = () => {
     category: 'Utility',
     version: '1.0.0',
     tags: '',
+    password: '',
     published: true,
   });
 
@@ -217,6 +208,10 @@ export const ToolsAdmin = () => {
       notify('Please provide a valid URL slug.', 'error');
       return;
     }
+    if (!isToolPassword(formData.password)) {
+      notify(TOOL_PASSWORD_LENGTH_MESSAGE, 'error');
+      return;
+    }
 
     try {
       setUploading(true);
@@ -231,6 +226,7 @@ export const ToolsAdmin = () => {
       body.append('category', formData.category.trim() || 'Utility');
       body.append('version', formData.version.trim() || '1.0.0');
       body.append('tags', formData.tags);
+      body.append('password', formData.password);
       body.append('published', String(formData.published));
 
       const res = await fetch('/api/tools', {
@@ -250,6 +246,7 @@ export const ToolsAdmin = () => {
         category: 'Utility',
         version: '1.0.0',
         tags: '',
+        password: '',
         published: true,
       });
       await loadTools();
@@ -263,36 +260,44 @@ export const ToolsAdmin = () => {
     }
   };
 
-  const handleAddMoreZips = async (slug, fileList) => {
-    const incoming = Array.from(fileList || []).filter((f) =>
+  const requestAddZips = (tool, fileList) => {
+    const files = Array.from(fileList || []).filter((f) =>
       f.name.toLowerCase().endsWith('.zip')
     );
-    if (incoming.length === 0) {
+    if (files.length === 0) {
       notify('Please select valid .zip file(s).', 'error');
       return;
     }
+    setPasswordAction({ tool, files });
+  };
 
-    try {
-      setAddingToSlug(slug);
-      const token = await getToken();
+  const applyToolPassword = async (toolPassword) => {
+    const { tool, files } = passwordAction;
+    const token = await getToken();
+    const url = `/api/tools/${encodeURIComponent(tool.slug)}`;
+    let response;
+    if (files) {
       const body = new FormData();
-      for (const file of incoming) {
-        body.append('files', file);
-      }
-      const res = await fetch(`/api/tools/${encodeURIComponent(slug)}`, {
+      files.forEach((file) => body.append('files', file));
+      body.append('password', toolPassword);
+      response = await fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to add ZIP(s)');
-      await loadTools();
-      notify(`Added ${incoming.length} ZIP file(s) to "${data.tool.name}".`);
-    } catch (error) {
-      notify(error.message || 'Could not add ZIP file(s).', 'error');
-    } finally {
-      setAddingToSlug(null);
+    } else {
+      response = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password: toolPassword }),
+      });
     }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not save ZIP protection.');
+    await loadTools();
+    notify(files
+      ? `Added ${files.length} ZIP file(s) to "${tool.name}".`
+      : `Encrypted existing ZIPs for "${tool.name}".`);
   };
 
   const handleRemoveSingleArchive = async (tool, archive) => {
@@ -506,14 +511,11 @@ export const ToolsAdmin = () => {
         <main className="max-w-6xl mx-auto px-6 py-8 space-y-10">
           <div className="p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
             <h2 className="text-base font-semibold text-blue-300">
-              Server-Local Multi-ZIP Storage (data/tools/)
+              Password-protected ZIPs
             </h2>
             <p className="text-sm text-gray-300 mt-1">
-              Upload one or multiple .zip files (e.g. theme + plugin/companion zips) directly onto
-              this website&apos;s server disk. Any archive containing an{' '}
-              <code className="text-blue-200">index.html</code> also runs live at{' '}
-              <code className="text-blue-200">/tools/&lt;slug&gt;</code>, and every ZIP is
-              downloadable individually or bundled together.
+              Each tool has one password for its individual downloads, bundle, and web preview.
+              Choose a unique, randomly generated password to share with authorized recipients.
             </p>
           </div>
 
@@ -689,6 +691,23 @@ export const ToolsAdmin = () => {
                 />
               </div>
 
+              <label className="block max-w-sm space-y-2 text-sm font-medium">
+                <span>Tool password</span>
+                <input
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                  autoComplete="new-password"
+                  minLength={TOOL_PASSWORD_MIN_LENGTH}
+                  maxLength={TOOL_PASSWORD_MAX_LENGTH}
+                  required
+                  className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                />
+                <span className="block text-xs font-normal text-gray-400">
+                  {TOOL_PASSWORD_MIN_LENGTH}–{TOOL_PASSWORD_MAX_LENGTH} characters
+                </span>
+              </label>
+
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
                   <input
@@ -727,7 +746,7 @@ export const ToolsAdmin = () => {
             ) : (
               <div className="space-y-4">
                 {tools.map((tool) => {
-                  const archives = getToolArchives(tool);
+                  const archives = tool.archives;
                   return (
                     <div
                       key={tool.slug}
@@ -766,22 +785,31 @@ export const ToolsAdmin = () => {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded text-sm transition-colors">
-                            {addingToSlug === tool.slug ? 'Adding...' : '+ Add ZIP(s)'}
-                            <input
-                              type="file"
-                              multiple
-                              accept=".zip,application/zip"
-                              disabled={addingToSlug === tool.slug}
-                              onChange={(e) => {
-                                if (e.target.files?.length) {
-                                  handleAddMoreZips(tool.slug, e.target.files);
-                                  e.target.value = '';
-                                }
-                              }}
-                              className="hidden"
-                            />
-                          </label>
+                          {tool.passwordProtected ? (
+                            <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded text-sm transition-colors">
+                              + Add ZIP(s)
+                              <input
+                                type="file"
+                                multiple
+                                accept=".zip,application/zip"
+                                onChange={(e) => {
+                                  if (e.target.files?.length) {
+                                    requestAddZips(tool, e.target.files);
+                                    e.target.value = '';
+                                  }
+                                }}
+                                className="hidden"
+                              />
+                            </label>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setPasswordAction({ tool })}
+                              className="bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded text-sm transition-colors"
+                            >
+                              Set ZIP Password
+                            </button>
+                          )}
                           {tool.published && (
                             <Link
                               href={`/tools/${tool.slug}`}
@@ -790,13 +818,15 @@ export const ToolsAdmin = () => {
                               Open
                             </Link>
                           )}
-                          <a
-                            href={`/api/tools/${encodeURIComponent(tool.slug)}/download`}
-                            download
-                            className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-sm transition-colors"
-                          >
-                            {archives.length > 1 ? 'Download All' : 'Download ZIP'}
-                          </a>
+                          {tool.passwordProtected && (
+                            <ToolDownloadButton
+                              slug={tool.slug}
+                              getToken={getToken}
+                              className="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded text-sm transition-colors"
+                            >
+                              {archives.length > 1 ? 'Download All' : 'Download ZIP'}
+                            </ToolDownloadButton>
+                          )}
                           <button
                             onClick={() => togglePublish(tool)}
                             className="bg-yellow-600 hover:bg-yellow-700 px-3 py-1.5 rounded text-sm transition-colors"
@@ -822,20 +852,21 @@ export const ToolsAdmin = () => {
                             <div className="min-w-0">
                               <p className="font-mono text-gray-200 truncate">{arc.fileName}</p>
                               <p className="text-gray-400">
-                                {formatBytes(arc.size)} · {arc.files?.length || 0} file(s)
+                                {formatBytes(arc.size)}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <a
-                                href={`/api/tools/${encodeURIComponent(
-                                  tool.slug
-                                )}/download?file=${encodeURIComponent(arc.safeFileName)}`}
-                                download
-                                className="text-emerald-400 hover:text-emerald-300"
-                              >
-                                Download
-                              </a>
-                              {archives.length > 1 && (
+                              {tool.passwordProtected && (
+                                <ToolDownloadButton
+                                  slug={tool.slug}
+                                  file={arc.safeFileName}
+                                  getToken={getToken}
+                                  className="text-emerald-400 hover:text-emerald-300"
+                                >
+                                  Download
+                                </ToolDownloadButton>
+                              )}
+                              {tool.passwordProtected && archives.length > 1 && (
                                 <button
                                   onClick={() => handleRemoveSingleArchive(tool, arc)}
                                   aria-label={`Remove ${arc.fileName}`}
@@ -855,6 +886,18 @@ export const ToolsAdmin = () => {
             )}
           </section>
         </main>
+        {passwordAction && (
+          <ToolPasswordDialog
+            title={passwordAction.files ? 'Add encrypted ZIPs' : 'Set ZIP password'}
+            description={passwordAction.files
+              ? `Enter the existing password for "${passwordAction.tool.name}".`
+              : `Choose a unique password to encrypt and unlock "${passwordAction.tool.name}".`}
+            newPassword={!passwordAction.files}
+            submitLabel={passwordAction.files ? 'Add ZIPs' : 'Encrypt ZIPs'}
+            onSubmit={applyToolPassword}
+            onClose={() => setPasswordAction(null)}
+          />
+        )}
       </div>
     </>
   );
