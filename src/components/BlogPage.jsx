@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Link from 'next/link';
+import { SiteHeader } from './SiteHeader';
 import { getPublishedBlogPosts, debugGetAllPosts } from '../firebase/blogService.js';
 
 export const BlogPage = () => {
@@ -110,24 +111,16 @@ export const BlogPage = () => {
         </script>
       </Helmet>
       
-      <div className="min-h-screen bg-[#0e141b] text-white">
-        {/* Header */}
-        <header className="border-b border-white/10">
-          <div className="max-w-4xl mx-auto px-6 py-6">
-            <div className="flex items-center justify-between">
-              <Link href="/" className="text-xl font-semibold hover:text-gray-300 transition-colors">
-                ← Back to Portfolio
-              </Link>
-              <h1 className="text-2xl font-bold">Blog</h1>
-            </div>
-          </div>
-        </header>
+      <div className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-8">
+          <SiteHeader active="blog" />
+        </div>
 
                  {/* Main Content */}
-         <main className="max-w-4xl mx-auto px-6 py-12">
+         <main className="max-w-4xl mx-auto px-6 py-8">
            <div className="mb-12">
-             <h2 className="text-3xl font-bold mb-4">Latest Posts</h2>
-             <p className="text-gray-400 text-lg">
+             <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-[-0.02em] mb-3">Blog</h1>
+             <p className="text-gray-400 text-base sm:text-lg font-satoshi">
                Thoughts on web development, software engineering, and technology.
              </p>
            </div>

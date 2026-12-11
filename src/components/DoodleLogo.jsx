@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 
 const F_BUBBLES = [
   { cx: 9.2, cy: 25.4, r: 2.3, delay: '0ms' },
@@ -31,8 +32,8 @@ export const DoodleLogo = () => {
   };
 
   return (
-    <a
-      href="#top"
+    <Link
+      href="/"
       aria-label="Faahad Bhat Home"
       onMouseEnter={replay}
       onFocus={replay}
@@ -96,6 +97,6 @@ export const DoodleLogo = () => {
           className="doodle-stroke doodle-stroke-arm"
         />
       </svg>
-    </a>
+    </Link>
   );
 };

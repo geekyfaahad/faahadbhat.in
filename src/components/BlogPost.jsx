@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Link from 'next/link';
+import { SiteHeader } from './SiteHeader';
 import { getBlogPostById } from '../firebase/blogService.js';
 
 export const BlogPost = ({ id }) => {
@@ -149,14 +150,10 @@ export const BlogPost = ({ id }) => {
   }, [id]);
 
   return (
-    <div className="min-h-screen bg-[#0e141b] text-white">
-      <header className="border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-6 py-6 flex items-center justify-between">
-          <Link href="/blog" className="text-xl font-semibold hover:text-gray-300 transition-colors">
-            ← Back to Blog
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-gradient-to-b from-[#0a1626] via-[#0e141b] to-[#0e141b] text-white">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-8">
+        <SiteHeader active="blog" />
+      </div>
 
       {loading && (
         <div className="max-w-4xl mx-auto px-6 py-12 text-center">
@@ -243,7 +240,13 @@ export const BlogPost = ({ id }) => {
               })}
             </script>
           </Helmet>
-          <main className="max-w-4xl mx-auto px-6 py-12">
+          <main className="max-w-4xl mx-auto px-6 py-8">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors mb-6 font-satoshi"
+            >
+              ← Back to Blog
+            </Link>
             <h1 className="text-3xl font-bold mb-2">{post.title}</h1>
             <div className="flex items-center justify-between text-sm text-gray-500 mb-8">
               <span>{post.readTime}</span>
