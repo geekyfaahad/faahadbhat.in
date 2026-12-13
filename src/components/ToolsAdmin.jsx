@@ -48,6 +48,7 @@ function formatDate(iso) {
 }
 
 export const ToolsAdmin = () => {
+  const [storage, setStorage] = useState(null);
   const [tools, setTools] = useState([]);
   const [toolsReady, setToolsReady] = useState(false);
   const [toolsAccessError, setToolsAccessError] = useState(null);
@@ -92,6 +93,7 @@ export const ToolsAdmin = () => {
         if (res.status === 401) window.location.reload();
         return;
       }
+      setStorage(data.storage);
       setTools(data.tools || []);
       setToolsReady(true);
       setToolsAccessError(null);
@@ -370,6 +372,10 @@ export const ToolsAdmin = () => {
             </p>
           </div>
 
+          {storage && <p className="text-sm text-stone-700">
+            Private storage · {storage.snapshots} of 10 backups retained
+            {storage.lastBackup ? " · Latest backup " + new Date(storage.lastBackup).toLocaleString() : " · First backup on upload"}
+          </p>}
           {/* Upload Form */}
           <section className="bg-white border border-stone-300 rounded-xl p-6">
             <h2 className="text-xl font-bold mb-6">Upload New Tool (.zip files)</h2>

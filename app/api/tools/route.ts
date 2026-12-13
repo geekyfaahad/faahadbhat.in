@@ -1,3 +1,4 @@
+import { toolStorageStatus } from "../../../lib/toolPersistence";
 import { toolAccessErrorResponse } from "../../../lib/toolsAccess";
 import { NextResponse } from "next/server";
 import {
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
       const access = await getToolsAdminAccess(req);
       if (access.response) return access.response;
       const allTools = await readToolsManifest();
-      return NextResponse.json({ tools: allTools.map(getToolMetadata) }, {
+      return NextResponse.json({ tools: allTools.map(getToolMetadata), storage: await toolStorageStatus() }, {
         headers: { "Cache-Control": "private, no-store" },
       });
     }

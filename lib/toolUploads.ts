@@ -1,3 +1,4 @@
+import { ensureToolStorage, toolsRoot } from "./toolPersistence";
 import { FileStore } from "@tus/file-store";
 import { Server } from "@tus/server";
 import { createCipheriv, createHash } from "node:crypto";
@@ -17,7 +18,7 @@ class EncryptedUploadStore extends FileStore {
 
   constructor(owner: string) {
     super({
-      directory: path.resolve("data", "tools", ".uploads", owner),
+      directory: path.join(toolsRoot, ".uploads", owner),
       expirationPeriodInMilliseconds: expiration,
     });
     this.owner = owner;
@@ -89,6 +90,7 @@ function getSession(uid: string) {
 }
 
 export async function handleToolUpload(req: Request, uid: string) {
+  await ensureToolStorage();
   const session = getSession(uid);
   if (req.method === "POST" && Date.now() - session.prunedAt > 60_000) {
     session.prunedAt = Date.now();
@@ -108,6 +110,7 @@ export async function withToolArchives<T>(
       new Set(ids).size !== ids.length) {
     throw new ToolAccessError("Invalid ZIP upload reference.", 400);
   }
+  await ensureToolStorage();
   const { store, active } = getSession(uid);
   if (ids.some((id) => active.has(id))) {
     throw new ToolAccessError("These ZIPs are already being saved.", 409);

@@ -1,3 +1,4 @@
+import { ensureToolStorage, backupTools, toolsRoot as TOOLS_ROOT } from "./toolPersistence";
 import { limitedEntry } from "./zipEntry";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
@@ -36,7 +37,6 @@ export interface ToolRecord {
   updatedAt: string;
 }
 
-const TOOLS_ROOT = path.resolve(process.cwd(), "data", "tools");
 const MANIFEST_PATH = path.join(TOOLS_ROOT, "tools.json");
 
 export const MIME_TYPES: Record<string, string> = {
@@ -140,6 +140,7 @@ async function readBufferIfPresent(file: string): Promise<Buffer | null> {
 }
 
 export async function readToolsManifest(): Promise<ToolRecord[]> {
+  await ensureToolStorage();
   const buffer = await readBufferIfPresent(MANIFEST_PATH);
   if (!buffer) return [];
   const records: unknown = JSON.parse(buffer.toString("utf8"));
@@ -151,7 +152,9 @@ async function writeToolsManifest(records: ToolRecord[]): Promise<void> {
   await fs.mkdir(TOOLS_ROOT, { recursive: true });
   const temp = `${MANIFEST_PATH}.${randomUUID()}.tmp`;
   try {
-    await fs.writeFile(temp, JSON.stringify(records, null, 2), { mode: 0o600 });
+    const json = Buffer.from(JSON.stringify(records, null, 2));
+    await fs.writeFile(temp, json, { mode: 0o600 });
+    await backupTools(json);
     await fs.rename(temp, MANIFEST_PATH);
   } catch (error) {
     await fs.rm(temp, { force: true }).catch(() => undefined);

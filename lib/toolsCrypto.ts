@@ -1,3 +1,4 @@
+import { ensureToolStorage, toolsRoot } from "./toolPersistence";
 import {
   createCipheriv,
   createDecipheriv,
@@ -27,7 +28,7 @@ const scrypt = promisify(nodeScrypt) as (
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const KEY_BYTES = 32;
-const COOKIE_SECRET_PATH = path.resolve(process.cwd(), "data", "tools", ".cookie-secret");
+const COOKIE_SECRET_PATH = path.join(toolsRoot, ".cookie-secret");
 export const TOOL_PREVIEW_COOKIE = "tool_preview";
 export const TOOL_UNLOCK_TTL_SECONDS = 15 * 60;
 
@@ -89,6 +90,7 @@ export async function unwrapDekWithPassword(
 }
 
 async function loadCookieSecret(): Promise<Buffer> {
+  await ensureToolStorage();
   if (process.env.TOOLS_COOKIE_SECRET) {
     return createHash("sha256").update(process.env.TOOLS_COOKIE_SECRET).digest();
   }

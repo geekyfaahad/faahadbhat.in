@@ -8,3 +8,4 @@ data/tools/
 .env.*
 !.env.example
 data/portfolio/
+data/recovery/

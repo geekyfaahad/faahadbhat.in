@@ -9,9 +9,13 @@ import JSZip from "jszip";
 // Load the storage modules only after isolating every file write from the real site.
 const cwd = process.cwd();
 const root = await mkdtemp(path.join(tmpdir(), "portfolio-test-"));
+const privateDir = await mkdtemp(path.join(tmpdir(), "private-tools-test-"));
+process.env.TOOLS_STORAGE_DIR = path.join(privateDir,"tools");
+process.env.TOOLS_BACKUP_DIR = path.join(privateDir,"backups");
 process.chdir(root);
 after(async () => {
   process.chdir(cwd);
+  await rm(privateDir, { recursive: true, force: true });
   await rm(root, { recursive: true, force: true });
 });
 
@@ -97,4 +101,45 @@ test("published article migration keeps all IDs, unique metadata and internal de
     assert.ok(links.length);
     for(const link of links) assert.ok(posts.some(p=>p.slug===link[1]));
   }
+});
+
+test("tool snapshots stay outside releases and preserve decryptable archives after deletion", async () => {
+  const { readFile, readdir, mkdir, writeFile } = await import("node:fs/promises");
+  const storage = await import("../lib/toolsStorage");
+  const { unwrapDekWithPassword, decryptWithKey } = await import("../lib/toolsCrypto");
+  const { hostDomain, toolsRoot, backupRoot, toolStorageStatus } = await import("../lib/toolPersistence");
+  const domain = path.join(root,"domains","example.test");
+  for (const folder of ["nodejs","hbuilds/current/nodejs","hbuilds/versions/123/nodejs"]) {
+    assert.equal(hostDomain(path.join(domain,folder)),domain);
+  }
+  const legacy = path.join(root,"data","tools");
+  await mkdir(legacy,{recursive:true});
+  await writeFile(path.join(legacy,"tools.json"),"[]");
+  const key = randomBytes(32);
+  await writeFile(path.join(legacy,".cookie-secret"),key);
+  assert.deepEqual(await storage.readToolsManifest(),[]);
+  assert.deepEqual(await readFile(path.join(toolsRoot,".cookie-secret")),key);
+  const password = randomBytes(24).toString("hex");
+  const zip = new JSZip().file("example.txt","sample");
+  const bytes = await zip.generateAsync({type:"nodebuffer"});
+  const tool = await storage.saveToolWithZips({
+    slug:"demo", name:"Demo", tags:[], description:"", category:"Tools", version:"1", published:true,
+    password, archives:[{fileName:"demo.zip",zipBuffer:bytes}],
+  });
+  for(let i=0;i<11;i++) await storage.updateToolMetadata("demo",{name:"Demo "+i});
+  assert.equal((await toolStorageStatus()).snapshots,10);
+  await storage.deleteToolBySlug(tool.slug);
+  const snapshots = (await readdir(backupRoot)).sort().reverse();
+  assert.equal(snapshots.length,10);
+  const previous = path.join(backupRoot,snapshots[1]);
+  const [record] = JSON.parse(await readFile(path.join(previous,"tools.json"),"utf8"));
+  assert.equal(record.name,"Demo 10");
+  const dek = await unwrapDekWithPassword("demo",password,record.encryption);
+  assert.ok(dek);
+  const folder = path.join(previous,"demo","zips");
+  const [file] = await readdir(folder);
+  assert.match(file,/\.enc$/);
+  assert.deepEqual(decryptWithKey(await readFile(path.join(folder,file)),dek,"demo/demo.zip"),bytes);
+  assert.deepEqual((await readdir(previous)).sort(),["demo","tools.json"]);
+  assert.deepEqual(await storage.readToolsManifest(),[]);
 });
