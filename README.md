@@ -24,7 +24,7 @@ invalidate active sessions. There is no public registration.
 - **Pages** publishes static ZIP sites in sandboxed frames. Include index.html and use relative asset URLs.
 - **Tools** manages the separate encrypted ZIP collection.
 
-Keep `data/portfolio/`, `data/tools/` and `.env` private, persistent and outside any publicly
+Keep `data/portfolio/`, the private tool storage and backup folders below, and `.env` private, persistent and outside any publicly
 served directory. Back them up securely before replacing the application directory.
 The portfolio JSON holds readable contact details, messages and drafts. Protect this
 filesystem and backups with access controls and disk encryption. Use one Node process.
@@ -37,7 +37,35 @@ the old service and restrict access to the old database separately.
 
 ## Encrypted ZIP tools
 
-Keep the generated `data/tools/.cookie-secret` stable, or configure a private random
+### Persistent storage and automatic backups
+
+On Hostinger, when the Node app runs under `domains/<domain>/hbuilds/` or
+`domains/<domain>/nodejs`, tool data is stored in `domains/<domain>/faahad-storage/tools`.
+Other hosts default to `~/.faahadbhat/tools` in the Node account's home directory.
+Set `TOOLS_STORAGE_DIR` to an absolute private, writable directory on a durable
+volume to override this. On ephemeral hosts a persistent mount is required.
+The directory contains the manifest, encrypted ZIPs, staging files and preview key.
+
+First access copies an existing deployment's `data/tools` if no persistent manifest
+or snapshots exist. Old files stay untouched. If changing deployment folders, copy
+the previous version's tools directory to persistent storage before switching releases.
+Do not commit or serve either folder.
+
+The server snapshots the manifest and referenced archives at initialization and
+on each change. Ten versions are kept in a sibling `tool-backups` directory.
+Override `TOOLS_BACKUP_DIR` with a separate private absolute path for a different volume.
+Backups omit incomplete uploads and the preview key. Legacy unencrypted packages
+must be protected before relying on backup encryption. Tools Manager shows backup status.
+Same-disk snapshots protect against redeploys and editing mistakes, not disk loss.
+Maintain an independent offsite copy and securely save the per-tool passwords.
+
+To restore, stop the Node process, preserve the old tools folder under another name,
+and copy a complete snapshot into the tools folder, including tools.json and all
+archive folders. Restart the app. If the tools folder is absent, startup automatically
+imports the newest complete snapshot. An empty manifest after intentional deletion
+is respected. Existing tool passwords are required to decrypt restored files.
+
+Keep the generated `.cookie-secret` in the private tools folder stable, or configure a private random
 `TOOLS_COOKIE_SECRET` on the server before starting the first upload. The server derives a
 separate staging key for each upload.
 

@@ -128,6 +128,15 @@ test("tool snapshots stay outside releases and preserve decryptable archives aft
   });
   for(let i=0;i<11;i++) await storage.updateToolMetadata("demo",{name:"Demo "+i});
   assert.equal((await toolStorageStatus()).snapshots,10);
+  // Simulate a fresh process after losing the primary directory.
+  const { rename } = await import("node:fs/promises");
+  await rename(toolsRoot, toolsRoot + "-offline");
+  delete (globalThis as typeof globalThis & {toolInit?:Promise<void>}).toolInit;
+  const [restored] = await storage.readToolsManifest();
+  assert.equal(restored.name, "Demo 10");
+  const restoredKey = await unwrapDekWithPassword("demo", password, restored.encryption!);
+  assert.ok(restoredKey);
+  assert.deepEqual(await storage.readToolZipBuffer(restored, storage.getToolArchives(restored)[0], restoredKey), bytes);
   await storage.deleteToolBySlug(tool.slug);
   const snapshots = (await readdir(backupRoot)).sort().reverse();
   assert.equal(snapshots.length,10);
