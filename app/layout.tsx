@@ -22,7 +22,15 @@ export const metadata: Metadata = {
   title: { default: "Faahad Bhat · Full-stack developer", template: "%s · Faahad Bhat" },
   description: "Work and writing by Faahad Bhat, a full-stack developer building web applications and AI tools in Srinagar, Kashmir.",
   manifest: "/site.webmanifest",
-  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" className={satoshi.variable}><body>{children}</body></html>;
