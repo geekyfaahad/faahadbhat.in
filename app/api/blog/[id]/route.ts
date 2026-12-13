@@ -1,43 +1,19 @@
-import { NextResponse } from "next/server";
-import { deleteDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { serverDb } from "../../../../lib/firebaseServer";
+import { adminApi, changeContent, InputError, readJson, saveArticle } from "../../../../lib/content";
 
-const BLOG_COLLECTION = "blogPosts";
+type Context = { params: Promise<{ id: string }> };
 
-export async function PATCH(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const body = await req.json();
-    const postRef = doc(serverDb, BLOG_COLLECTION, id);
-    await updateDoc(postRef, {
-      ...body,
-      updatedAt: serverTimestamp(),
-    });
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to update post", details: String(error) },
-      { status: 500 }
-    );
-  }
+export function PATCH(req: Request, { params }: Context) {
+  return adminApi(req, async () => saveArticle(await readJson(req), (await params).id));
 }
 
-export async function DELETE(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
+export function DELETE(req: Request, { params }: Context) {
+  return adminApi(req, async () => {
     const { id } = await params;
-    const postRef = doc(serverDb, BLOG_COLLECTION, id);
-    await deleteDoc(postRef);
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to delete post", details: String(error) },
-      { status: 500 }
-    );
-  }
+    return changeContent(({ posts }) => {
+      const index = posts.findIndex(post => post.id === id);
+      if (index < 0) throw new InputError("Post not found.", 404);
+      posts.splice(index, 1);
+      return { ok: true };
+    });
+  });
 }

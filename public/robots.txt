@@ -2,5 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /cdn-cgi/
 Disallow: /blog/admin
+Disallow: /api/
+Disallow: /admin
+Disallow: /login
+Disallow: /page-generator
 
 Sitemap: https://faahadbhat.com/sitemap.xml

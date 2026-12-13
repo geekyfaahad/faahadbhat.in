@@ -68,11 +68,11 @@ export function ToolPasswordDialog({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-white/15 bg-[#15212e] p-0 font-satoshi text-white shadow-2xl backdrop:bg-black/70"
+      className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-xl border border-white/15 bg-[#faf9f5] p-0 font-satoshi text-[#191916] shadow-2xl backdrop:bg-black/70"
     >
       <form onSubmit={submit} className="space-y-4 p-6">
         <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-        {description && <p id={descriptionId} className="text-sm text-gray-300">{description}</p>}
+        {description && <p id={descriptionId} className="text-sm text-gray-600">{description}</p>}
         <label className="block space-y-1.5 text-sm">
           <span>Tool password</span>
           <input
@@ -81,16 +81,16 @@ export function ToolPasswordDialog({
             autoComplete={newPassword ? "new-password" : "current-password"}
             readOnly={busy}
             required
-            className="w-full rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-white focus-visible:outline focus-visible:outline-[#f27b53]"
+            className="w-full rounded-lg border border-black/20 bg-white px-3 py-2 text-[#191916] focus-visible:outline focus-visible:outline-[#f27b53]"
           />
         </label>
         {status}
-        {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={busy} className="rounded-lg px-3 py-2 text-sm hover:bg-white/10">
+          <button type="button" onClick={onClose} disabled={busy} className="rounded-lg px-3 py-2 text-sm hover:bg-black/5">
             Cancel
           </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-[#f27b53] px-3 py-2 text-sm font-bold text-[#15212e] disabled:opacity-60">
+          <button type="submit" disabled={busy} className="rounded-lg bg-black text-white px-3 py-2 text-sm font-bold  disabled:opacity-60">
             {busy ? "Please wait…" : submitLabel}
           </button>
         </div>
@@ -167,12 +167,12 @@ export function ToolPreview({ slug, name }: { slug: string; name: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-lg bg-white/10 px-4 py-2 transition-colors hover:bg-white/20"
+          className="rounded-lg bg-black/5 px-4 py-2 transition-colors hover:bg-white/20"
         >
           {preview ? "Unlock preview again" : "Unlock web preview"}
         </button>
         {preview > 0 && (
-          <a href={appUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white/10 px-4 py-2 hover:bg-white/20">
+          <a href={appUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-black/5 px-4 py-2 hover:bg-white/20">
             Open Fullscreen &nearr;
           </a>
         )}
@@ -184,7 +184,7 @@ export function ToolPreview({ slug, name }: { slug: string; name: string }) {
             src={appUrl}
             title={name}
             className="h-[70vh] min-h-[480px] w-full bg-white"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
+            sandbox="allow-scripts"
           />
         </div>
       )}

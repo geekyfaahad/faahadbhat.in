@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Helmet } from 'react-helmet-async';
+
 import Link from 'next/link';
 import JSZip from 'jszip';
 import { ToolDownloadButton, ToolPasswordDialog } from './ToolAccess';
@@ -48,11 +48,6 @@ function formatDate(iso) {
 }
 
 export const ToolsAdmin = () => {
-  const [authLoading, setAuthLoading] = useState(true);
-  const [signedInAs, setSignedInAs] = useState(null);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-
   const [tools, setTools] = useState([]);
   const [toolsReady, setToolsReady] = useState(false);
   const [toolsAccessError, setToolsAccessError] = useState(null);
@@ -94,7 +89,7 @@ export const ToolsAdmin = () => {
         setToolsAccessError({
           message: data?.error || 'Failed to load tools. Use Refresh to try again.',
         });
-        if (res.status === 401) setSignedInAs(null);
+        if (res.status === 401) window.location.reload();
         return;
       }
       setTools(data.tools || []);
@@ -110,62 +105,7 @@ export const ToolsAdmin = () => {
     }
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/tools-admin/session', { cache: 'no-store', signal: controller.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((session) => {
-        if (session?.username && !controller.signal.aborted) {
-          setSignedInAs(session.username);
-          loadTools();
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!controller.signal.aborted) setAuthLoading(false);
-      });
-    return () => controller.abort();
-  }, [loadTools]);
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const response = await fetch('/api/tools-admin/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.username) throw new Error(result?.error || 'Sign-in failed.');
-      setSignedInAs(result.username);
-      setPassword('');
-      await loadTools();
-    } catch (error) {
-      notify(error.message || 'Sign-in failed.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/tools-admin/session', { method: 'DELETE' });
-      if (!response.ok) throw new Error('Sign-out failed. Try again.');
-      setSignedInAs(null);
-      setTools([]);
-      setToolsReady(false);
-      setPasswordAction(null);
-      setToolsAccessError(null);
-      setZipItems([]);
-      setFormData((previous) => ({ ...previous, password: '' }));
-    } catch (error) {
-      notify(error.message || 'Sign-out failed.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => { loadTools(); }, [loadTools]);
 
   const inspectZipFiles = async (fileList) => {
     const incoming = Array.from(fileList || []);
@@ -387,98 +327,11 @@ export const ToolsAdmin = () => {
     }
   };
 
-  if (authLoading) {
-    return (
-      <>
-        <Helmet>
-          <title>Tools Admin - Faahad Bhat</title>
-        </Helmet>
-        <div className="min-h-screen bg-[#0e141b] text-white flex items-center justify-center p-5">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-white mb-4"></div>
-            <p className="text-gray-400">Checking authentication...</p>
-          </div>
-        </div>
-      </>
-    );
-  }
-
-  if (!signedInAs) {
-    return (
-      <>
-        <Helmet>
-          <title>Tools Admin - Faahad Bhat</title>
-        </Helmet>
-        <div className="min-h-screen bg-[#0e141b] text-white flex items-center justify-center p-5">
-          <div className="max-w-md w-full">
-            <div className="text-center mb-8">
-              <Link href="/blog/admin" className="text-gray-400 hover:text-white transition-colors">
-                ← Back to Blog Admin
-              </Link>
-              <h1 className="text-2xl font-bold mt-4">Tools Admin</h1>
-              <p className="text-gray-400 mt-2">Sign in with your admin credentials</p>
-            </div>
-
-            {notification && (
-              <div
-                className={`mb-4 px-4 py-3 rounded-lg text-sm ${
-                  notification.type === 'error'
-                    ? 'bg-red-600/20 border border-red-500/40 text-red-200'
-                    : 'bg-green-600/20 border border-green-500/40 text-green-200'
-                }`}
-              >
-                {notification.message}
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label htmlFor="tools-admin-username" className="block text-sm font-medium mb-2">Username</label>
-                <input
-                  id="tools-admin-username"
-                  type="text"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="tools-admin-password" className="block text-sm font-medium mb-2">Password</label>
-                <input
-                  id="tools-admin-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
-                  placeholder="Enter your password"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 text-white px-4 py-2 rounded-lg transition-colors"
-              >
-                {loading ? 'Signing in...' : 'Sign In'}
-              </button>
-            </form>
-          </div>
-        </div>
-      </>
-    );
-  }
-
   const totalQueuedSize = zipItems.reduce((sum, i) => sum + i.file.size, 0);
 
   return (
     <>
-      <Helmet>
-        <title>Tools Admin - Faahad Bhat</title>
-      </Helmet>
-      <div className="min-h-screen bg-[#0e141b] text-white">
+      <div className="tools-admin">
         {notification && (
           <div
             className={`fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 max-w-md text-white ${
@@ -489,7 +342,7 @@ export const ToolsAdmin = () => {
               <span>{notification.message}</span>
               <button
                 onClick={() => setNotification(null)}
-                className="text-white hover:text-gray-200"
+                className="text-white hover:text-stone-700"
               >
                 ×
               </button>
@@ -497,64 +350,28 @@ export const ToolsAdmin = () => {
           </div>
         )}
 
-        <header className="border-b border-white/10">
-          <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-6">
-              <Link
-                href="/blog/admin"
-                className="text-lg font-semibold hover:text-gray-300 transition-colors"
-              >
-                ← Blog Admin
-              </Link>
-              <div>
-                <h1 className="text-2xl font-bold">Tools Manager</h1>
-                <p className="text-sm text-gray-400">Signed in as {signedInAs}</p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/tools"
-                className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm transition-colors"
-              >
-                View Public Tools
-              </Link>
-              <button
-                onClick={() => loadTools()}
-                disabled={loading || uploading}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 px-4 py-2 rounded-lg text-sm transition-colors"
-              >
-                {loading ? 'Loading...' : 'Refresh'}
-              </button>
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="bg-red-600 hover:bg-red-700 disabled:bg-red-800 px-4 py-2 rounded-lg text-sm transition-colors"
-              >
-                Sign Out
-              </button>
-            </div>
+        <div className="space-y-7">
+          <div className="between">
+            <Link className="text-link" href="/tools">Public tools</Link>
+            <button type="button" className="text-link" onClick={loadTools} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button>
           </div>
-        </header>
-
-        <main className="max-w-6xl mx-auto px-6 py-8 space-y-10">
           {toolsAccessError && (
-            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-950/40 p-4">
+            <div role="alert" className="rounded-lg border border-red-500/40 bg-red-50 p-4">
               <p>{toolsAccessError.message}</p>
             </div>
           )}
-          <div className="p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
-            <h2 className="text-base font-semibold text-blue-300">
+          <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+            <h2 className="text-base font-semibold text-stone-900">
               Password-protected ZIPs
             </h2>
-            <p className="text-sm text-gray-300 mt-1">
+            <p className="text-sm text-stone-700 mt-1">
               Each tool has one password for its individual downloads, bundle, and web preview.
               Choose a unique, randomly generated password to share with authorized recipients.
             </p>
           </div>
 
           {/* Upload Form */}
-          <section className="bg-white/5 border border-white/10 rounded-xl p-6">
+          <section className="bg-white border border-stone-300 rounded-xl p-6">
             <h2 className="text-xl font-bold mb-6">Upload New Tool (.zip files)</h2>
 
             <form onSubmit={handleUpload} className="space-y-5">
@@ -574,7 +391,7 @@ export const ToolsAdmin = () => {
                 className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
                   isDragging
                     ? 'border-[#f27b53] bg-[#f27b53]/10'
-                    : 'border-white/20 hover:border-white/40 bg-white/[0.02]'
+                    : 'border-stone-300 hover:border-orange-600 bg-white/[0.02]'
                 }`}
               >
                 <input
@@ -592,12 +409,12 @@ export const ToolsAdmin = () => {
                 />
                 <label htmlFor="tool-zip-input" className="cursor-pointer block">
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium">
                       {zipItems.length > 0
                         ? `Click or drop here to add more .zip files (${zipItems.length} selected · ${formatBytes(totalQueuedSize)})`
                         : 'Drop one or multiple .zip files here, or click to select'}
                     </p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-stone-600">
                       You can select multiple .zip packages together (e.g. theme.zip + plugin.zip)
                     </p>
                   </div>
@@ -605,13 +422,13 @@ export const ToolsAdmin = () => {
               </div>
 
               {zipItems.length > 0 && (
-                <div className="bg-black/25 border border-white/10 rounded-lg p-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-gray-400 px-1">
+                <div className="bg-stone-50 border border-stone-300 rounded-lg p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-stone-600 px-1">
                     <span>Queued ZIP Archives ({zipItems.length})</span>
                     <button
                       type="button"
                       onClick={() => setZipItems([])}
-                      className="text-red-400 hover:text-red-300"
+                      className="text-red-700 hover:text-red-800"
                     >
                       Clear all
                     </button>
@@ -619,11 +436,11 @@ export const ToolsAdmin = () => {
                   {zipItems.map((item) => (
                     <div
                       key={item.key}
-                      className="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-md px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 bg-white border border-stone-300 rounded-md px-3 py-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-white truncate">{item.file.name}</p>
-                        <p className="text-gray-400">
+                        <p className="font-medium text-stone-900 truncate">{item.file.name}</p>
+                        <p className="text-stone-600">
                           {formatBytes(item.file.size)} · {item.fileCount} file(s) ·{' '}
                           {item.hasIndex ? 'Web App (index.html)' : 'Downloadable ZIP'}
                         </p>
@@ -632,7 +449,7 @@ export const ToolsAdmin = () => {
                         type="button"
                         onClick={() => removeQueuedZip(item.key)}
                         aria-label={`Remove ${item.file.name}`}
-                        className="text-gray-400 hover:text-red-400 px-2 py-1 text-sm"
+                        className="text-stone-600 hover:text-red-700 px-2 py-1 text-sm"
                       >
                         ×
                       </button>
@@ -656,7 +473,7 @@ export const ToolsAdmin = () => {
                       }));
                     }}
                     placeholder="e.g. Dream Wonder Holidays Theme"
-                    className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                    className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                     required
                   />
                 </div>
@@ -670,10 +487,10 @@ export const ToolsAdmin = () => {
                       setFormData((prev) => ({ ...prev, slug: toSlug(e.target.value) }));
                     }}
                     placeholder="dream-wonder-holidays-theme"
-                    className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                    className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                     required
                   />
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-stone-600 mt-1">
                     Live URL: /tools/{formData.slug || 'your-tool'}
                   </p>
                 </div>
@@ -687,7 +504,7 @@ export const ToolsAdmin = () => {
                     value={formData.category}
                     onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
                     placeholder="Utility, WordPress, Theme, AI..."
-                    className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                    className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                   />
                 </div>
                 <div>
@@ -697,7 +514,7 @@ export const ToolsAdmin = () => {
                     value={formData.version}
                     onChange={(e) => setFormData((prev) => ({ ...prev, version: e.target.value }))}
                     placeholder="1.0.0"
-                    className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                    className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                   />
                 </div>
                 <div>
@@ -707,7 +524,7 @@ export const ToolsAdmin = () => {
                     value={formData.tags}
                     onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
                     placeholder="wordpress, theme, plugin, travel"
-                    className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                    className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                   />
                 </div>
               </div>
@@ -721,7 +538,7 @@ export const ToolsAdmin = () => {
                   }
                   rows={3}
                   placeholder="Describe what this tool or bundle does and how to use it..."
-                  className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                  className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                 />
               </div>
 
@@ -733,7 +550,7 @@ export const ToolsAdmin = () => {
                   onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
                   autoComplete="new-password"
                   required
-                  className="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg focus:outline-none focus:border-white/40"
+                  className="w-full px-4 py-2 bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-orange-600"
                 />
               </label>
 
@@ -753,7 +570,7 @@ export const ToolsAdmin = () => {
                 <button
                   type="submit"
                   disabled={!toolsReady || uploading || zipItems.length === 0}
-                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800/60 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg font-medium transition-colors"
+                  className="bg-stone-900 text-white hover:bg-stone-700 disabled:bg-blue-800/60 disabled:cursor-not-allowed px-6 py-2.5 rounded-lg font-medium transition-colors"
                 >
                   {uploading
                     ? 'Uploading to server...'
@@ -767,9 +584,9 @@ export const ToolsAdmin = () => {
           <section>
             <h2 className="text-xl font-bold mb-4">Uploaded Tools ({tools.length})</h2>
             {loading && tools.length === 0 ? (
-              <div className="text-center py-8 text-gray-400">Loading tools...</div>
+              <div className="text-center py-8 text-stone-600">Loading tools...</div>
             ) : !toolsReady ? null : tools.length === 0 ? (
-              <div className="text-center py-10 bg-white/5 border border-white/10 rounded-xl text-gray-400">
+              <div className="text-center py-10 bg-white border border-stone-300 rounded-xl text-stone-600">
                 No tools uploaded yet. Upload your first .zip package(s) above.
               </div>
             ) : (
@@ -779,13 +596,13 @@ export const ToolsAdmin = () => {
                   return (
                     <div
                       key={tool.slug}
-                      className="bg-white/5 border border-white/10 rounded-lg p-5 space-y-4"
+                      className="bg-white border border-stone-300 rounded-lg p-5 space-y-4"
                     >
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
                             <h3 className="text-lg font-semibold">{tool.name}</h3>
-                            <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-gray-300">
+                            <span className="text-xs px-2 py-0.5 rounded bg-white text-stone-700">
                               v{tool.version}
                             </span>
                             <span
@@ -797,15 +614,15 @@ export const ToolsAdmin = () => {
                             >
                               {tool.published ? 'Published' : 'Draft'}
                             </span>
-                            <span className="px-2 py-0.5 rounded text-xs bg-blue-600/30 text-blue-200 border border-blue-500/30">
+                            <span className="px-2 py-0.5 rounded text-xs bg-stone-900/30 text-stone-900 border border-orange-200">
                               {archives.length} ZIP{archives.length === 1 ? '' : 's'}
                               {tool.hasWebApp ? ' · Web App' : ''}
                             </span>
                           </div>
                           {tool.description && (
-                            <p className="text-sm text-gray-300 mb-2">{tool.description}</p>
+                            <p className="text-sm text-stone-700 mb-2">{tool.description}</p>
                           )}
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600">
                             <span>/tools/{tool.slug}</span>
                             <span>{tool.category}</span>
                             <span>{formatBytes(tool.zipSize)} total</span>
@@ -843,7 +660,7 @@ export const ToolsAdmin = () => {
                           {tool.published && (
                             <Link
                               href={`/tools/${tool.slug}`}
-                              className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded text-sm transition-colors"
+                              className="bg-white hover:bg-white/20 px-3 py-1.5 rounded text-sm transition-colors"
                             >
                               Open
                             </Link>
@@ -872,15 +689,15 @@ export const ToolsAdmin = () => {
                       </div>
 
                       {/* Attached ZIP archives list */}
-                      <div className="border-t border-white/10 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="border-t border-stone-300 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {archives.map((arc) => (
                           <div
                             key={arc.safeFileName}
-                            className="flex items-center justify-between gap-2 bg-black/25 border border-white/10 rounded-md px-3 py-2 text-xs"
+                            className="flex items-center justify-between gap-2 bg-stone-50 border border-stone-300 rounded-md px-3 py-2 text-xs"
                           >
                             <div className="min-w-0">
-                              <p className="font-mono text-gray-200 truncate">{arc.fileName}</p>
-                              <p className="text-gray-400">
+                              <p className="font-mono text-stone-700 truncate">{arc.fileName}</p>
+                              <p className="text-stone-600">
                                 {formatBytes(arc.size)}
                               </p>
                             </div>
@@ -889,7 +706,7 @@ export const ToolsAdmin = () => {
                                 <ToolDownloadButton
                                   slug={tool.slug}
                                   file={arc.safeFileName}
-                                  className="text-emerald-400 hover:text-emerald-300"
+                                  className="text-emerald-800 hover:text-emerald-700"
                                 >
                                   Download
                                 </ToolDownloadButton>
@@ -898,7 +715,7 @@ export const ToolsAdmin = () => {
                                 <button
                                   onClick={() => handleRemoveSingleArchive(tool, arc)}
                                   aria-label={`Remove ${arc.fileName}`}
-                                  className="text-gray-400 hover:text-red-400 px-1 text-sm"
+                                  className="text-stone-600 hover:text-red-700 px-1 text-sm"
                                 >
                                   ×
                                 </button>
@@ -913,9 +730,9 @@ export const ToolsAdmin = () => {
               </div>
             )}
           </section>
-        </main>
+        </div>
         {zipProgress && !passwordAction && (
-          <aside className="fixed bottom-4 right-4 z-50 w-72 rounded-xl border border-white/15 bg-[#15212e] p-4 shadow-xl">
+          <aside className="fixed bottom-4 right-4 z-50 w-72 rounded-xl border border-white/15 bg-white p-4 shadow-xl">
             <ZipUploadProgress upload={zipProgress} />
           </aside>
         )}

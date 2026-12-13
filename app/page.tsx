@@ -1,3 +1,4 @@
+import { origin, publisher } from "../lib/blogUrls";
 import type { Metadata } from "next";
 import { HomePage } from "../src/components/HomePage";
 
@@ -8,7 +9,6 @@ export const metadata: Metadata = {
   keywords:
     "Full Stack Developer, Python Developer, React Developer, Flask, Django, JavaScript, Web Development, Kashmir, India, Geeky Faahad, Faahad Bhat",
   authors: [{ name: "Faahad Bhat" }],
-  robots: { index: true, follow: true },
   alternates: {
     canonical: "https://faahadbhat.com/",
   },
@@ -86,11 +86,13 @@ const personJsonLd = {
   ],
   worksFor: {
     "@type": "Organization",
-    name: "Yaam Web Solutions",
+    name: "Chasing Horizons",
   },
   knowsLanguage: ["English", "Hindi", "Kashmiri"],
   nationality: "Indian",
 };
+
+export const dynamic = "force-dynamic";
 
 export default function Page() {
   return (
@@ -99,6 +101,9 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context":"https://schema.org", "@type":"WebSite", url:origin, name:publisher.name, publisher, keywords:metadata.keywords,
+      }) }} />
       <HomePage />
     </>
   );

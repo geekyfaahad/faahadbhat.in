@@ -1,3 +1,4 @@
+import { toolAccessErrorResponse } from "../../../lib/toolsAccess";
 import { NextResponse } from "next/server";
 import {
   getToolMetadata,
@@ -29,10 +30,7 @@ export async function GET(req: Request) {
     const tools = (await readToolsManifest()).filter((t) => t.published);
     return NextResponse.json({ tools: tools.map(getToolMetadata) });
   } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to load tools", details: String(error) },
-      { status: 500 }
-    );
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }
 
@@ -67,12 +65,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ tool: getToolMetadata(record) }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const status = error instanceof ToolAccessError ? error.status : message.includes("already exists")
-      ? 409
-      : message.includes("not a .zip")
-      ? 400
-      : 500;
-    return NextResponse.json({ error: message }, { status });
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }

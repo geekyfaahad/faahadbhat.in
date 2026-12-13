@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   createToolsAdminSession,
+  endAdminSession,
   getToolsAdminAccess,
   TOOLS_ADMIN_COOKIE,
   TOOLS_ADMIN_PRIVATE_HEADERS,
@@ -62,8 +63,8 @@ export function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!toolsAdminRequestIsSameOrigin(req)) return toolsAdminError("Open Tools Manager on this site to sign in.", 403);
-  if (!toolsAdminIsConfigured()) return toolsAdminError("Configure the Tools Manager credentials in the server’s .env file.", 503);
+  if (!toolsAdminRequestIsSameOrigin(req)) return toolsAdminError("Open site admin on this site to sign in.", 403);
+  if (!toolsAdminIsConfigured()) return toolsAdminError("Configure the site admin credentials in the server’s .env file.", 503);
   if (req.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return toolsAdminError("Invalid sign-in request.", 400);
   }
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
 }
 
 export function DELETE(req: Request) {
-  if (!toolsAdminRequestIsSameOrigin(req)) return toolsAdminError("Open Tools Manager on this site to sign out.", 403);
+  if (!toolsAdminRequestIsSameOrigin(req)) return toolsAdminError("Open site admin on this site to sign out.", 403);
+  endAdminSession(req);
   return sessionResponse(null, "", 0);
 }

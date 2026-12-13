@@ -1,3 +1,4 @@
+import { limitedEntry } from "./zipEntry";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -38,7 +39,7 @@ export interface ToolRecord {
 const TOOLS_ROOT = path.resolve(process.cwd(), "data", "tools");
 const MANIFEST_PATH = path.join(TOOLS_ROOT, "tools.json");
 
-const MIME_TYPES: Record<string, string> = {
+export const MIME_TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8",
   htm: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
@@ -174,7 +175,7 @@ export async function getToolBySlug(slug: string): Promise<ToolRecord | null> {
   return (await readToolsManifest()).find((tool) => tool.slug === slug) ?? null;
 }
 
-async function readZipEntries(zipBuffer: Buffer) {
+export async function readZipEntries(zipBuffer: Buffer) {
   const zip = await JSZip.loadAsync(zipBuffer);
   const entries = [];
   for (const entry of Object.values(zip.files)) {
@@ -217,8 +218,8 @@ async function prepareArchives(inputs: SaveToolArchiveInput[], existing: ToolArc
   const used = new Set(existing.map((archive) => archive.safeFileName.toLowerCase()));
   const prepared = [];
   for (const { fileName, zipBuffer } of inputs) {
-    const entries = await readZipEntries(zipBuffer);
-    if (!entries.length) throw new Error("ZIP archive contains no usable files.");
+    const entries = await readZipEntries(zipBuffer).catch(() => { throw new ToolAccessError('Cannot open the ZIP file.', 400); });
+    if (!entries.length) throw new ToolAccessError("ZIP archive contains no usable files.", 400);
     const base = sanitizeZipFileName(fileName);
     let safeFileName = base;
     for (let suffix = 2; used.has(safeFileName.toLowerCase()); suffix += 1) {
@@ -280,7 +281,7 @@ export function saveToolWithZips(input: SaveMultiZipToolInput): Promise<ToolReco
     const { slug, name, description, category, version, tags, published, password } = input;
     getToolDir(slug);
     if (records.some((tool) => tool.slug === slug)) {
-      throw new Error(`A tool with slug "${slug}" already exists.`);
+      throw new ToolAccessError("A tool with this URL already exists.", 409);
     }
     const prepared = await prepareArchives(input.archives, []);
     const { dek, encryption } = await createPasswordProtection(slug, password);
@@ -392,7 +393,7 @@ export function removeArchiveFromTool(
     const target = archives.find((archive) => archive.safeFileName === archiveIdentifier || archive.id === archiveIdentifier);
     if (!target) return tool;
     if (archives.length === 1) {
-      throw new Error("A tool must keep at least one .zip archive. Delete the tool instead.");
+      throw new ToolAccessError("A tool must keep at least one .zip archive. Delete the tool instead.", 400);
     }
     const updated = {
       ...tool,
@@ -466,7 +467,7 @@ export async function readToolSiteAsset(tool: ToolRecord, segments: string[], de
   if (!match) return null;
   const ext = path.extname(match.name).slice(1).toLowerCase();
   const mimeType = Object.hasOwn(MIME_TYPES, ext) ? MIME_TYPES[ext] : "application/octet-stream";
-  return { buffer: await match.entry.async("nodebuffer"), mimeType };
+  return { buffer: await limitedEntry(match.entry), mimeType };
 }
 
 export async function parseZipFilesFromFormData(formData: FormData): Promise<SaveToolArchiveInput[]> {
@@ -475,7 +476,7 @@ export async function parseZipFilesFromFormData(formData: FormData): Promise<Sav
   for (const item of candidates) {
     if (!(item instanceof File) || item.size === 0) continue;
     if (!item.name.toLowerCase().endsWith(".zip")) {
-      throw new Error(`"${item.name}" is not a .zip file.`);
+      throw new ToolAccessError("Select a ZIP file.", 400);
     }
     uploaded.push({
       fileName: item.name,

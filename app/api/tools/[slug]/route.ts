@@ -1,3 +1,4 @@
+import { toolAccessErrorResponse } from "../../../../lib/toolsAccess";
 import { NextResponse } from "next/server";
 import {
   addArchivesToTool,
@@ -37,10 +38,7 @@ export async function GET(
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to load tool", details: String(error) },
-      { status: 500 }
-    );
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }
 
@@ -63,8 +61,7 @@ export async function POST(
 
     return NextResponse.json({ tool: getToolMetadata(updated) });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: message }, { status: error instanceof ToolAccessError ? error.status : 500 });
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }
 
@@ -105,13 +102,7 @@ export async function PATCH(
 
     return NextResponse.json({ tool: getToolMetadata(updated) });
   } catch (error) {
-    if (error instanceof ToolAccessError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
-    }
-    return NextResponse.json(
-      { error: "Failed to update tool", details: String(error) },
-      { status: 500 }
-    );
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }
 
@@ -142,7 +133,6 @@ export async function DELETE(
 
     return NextResponse.json({ ok: true, slug }, { status: 200 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: message }, { status: error instanceof ToolAccessError ? error.status : 400 });
+    return toolAccessErrorResponse(error, "Could not complete the tool request.");
   }
 }

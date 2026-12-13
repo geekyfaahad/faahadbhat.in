@@ -1,7 +1,2 @@
-"use client";
-
-import { CreateAdmin } from "../../../../src/components/CreateAdmin";
-
-export default function Page() {
-  return <CreateAdmin />;
-}
+import { redirect } from "next/navigation";
+export default function Page() { redirect("/login"); }
