@@ -152,3 +152,53 @@ test("tool snapshots stay outside releases and preserve decryptable archives aft
   assert.deepEqual((await readdir(previous)).sort(),["demo","tools.json"]);
   assert.deepEqual(await storage.readToolsManifest(),[]);
 });
+
+test("only an owner with the current password can change a bundle password in place", async () => {
+  const { PATCH } = await import("../app/api/tools/[slug]/route");
+  const storage = await import("../lib/toolsStorage");
+  const { toolStorageStatus } = await import("../lib/toolPersistence");
+  const { unwrapDekWithPassword, sealUnlockCookie, unsealUnlockCookie } = await import("../lib/toolsCrypto");
+  const session = auth.createToolsAdminSession(process.env.TOOLS_ADMIN_USERNAME!, process.env.TOOLS_ADMIN_PASSWORD!);
+  assert.ok(session);
+  const slug = "rotate";
+  const password = randomBytes(20).toString("hex");
+  const archives = await Promise.all(["one", "two"].map(async name => ({
+    fileName: name + ".zip",
+    zipBuffer: await new JSZip().file("test.txt", name).generateAsync({ type: "nodebuffer" }),
+  })));
+  const tool = await storage.saveToolWithZips({
+    slug, name: "Rotate", tags: [], description: "", category: "Tools", version: "1", published: true,
+    password, archives,
+  });
+  const original = await unwrapDekWithPassword(slug, password, tool.encryption!);
+  assert.ok(original);
+  const preview = await sealUnlockCookie(slug, tool.encryption!, original);
+  const before = await toolStorageStatus();
+  const change = (currentPassword: string, newPassword: string, signedIn = true) =>
+    PATCH(new Request(base + "/api/tools/" + slug, {
+      method: "PATCH",
+      headers: { origin: base, "Content-Type": "application/json",
+        cookie: signedIn ? auth.TOOLS_ADMIN_COOKIE + "=" + session.token : "" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }), { params: Promise.resolve({ slug }) });
+  const next = " é ";
+  assert.equal((await change(password, next, false)).status, 401);
+  assert.equal((await change(password, "   ")).status, 400);
+  assert.equal((await change("incorrect", next)).status, 403);
+  assert.deepEqual(await toolStorageStatus(), before);
+  const response = await change(password, next);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).tool.encryption, undefined);
+  assert.notEqual((await toolStorageStatus()).lastBackup, before.lastBackup);
+  const updated = await storage.getToolBySlug(slug);
+  assert.ok(updated?.encryption);
+  assert.equal(await unwrapDekWithPassword(slug, password, updated.encryption), null);
+  assert.equal(await unsealUnlockCookie(slug, updated.encryption, preview), null);
+  const key = await unwrapDekWithPassword(slug, next, updated.encryption);
+  assert.ok(key);
+  assert.deepEqual(key, original);
+  for (const archive of storage.getToolArchives(updated)) {
+    const source = archives.find(item => item.fileName === archive.fileName)!;
+    assert.deepEqual(await storage.readToolZipBuffer(updated, archive, key), source.zipBuffer);
+  }
+});

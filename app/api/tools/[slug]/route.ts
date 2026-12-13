@@ -2,6 +2,7 @@ import { toolAccessErrorResponse } from "../../../../lib/toolsAccess";
 import { NextResponse } from "next/server";
 import {
   addArchivesToTool,
+  changeToolPassword,
   deleteToolBySlug,
   getToolBySlug,
   getToolMetadata,
@@ -75,6 +76,17 @@ export async function PATCH(
 
     const { slug } = await context.params;
     const body = await req.json();
+
+    if (body && (Object.hasOwn(body, "newPassword") || Object.hasOwn(body, "currentPassword"))) {
+      if (!isToolPassword(body.currentPassword) || !isToolPassword(body.newPassword)) {
+        return NextResponse.json({ error: TOOL_PASSWORD_INVALID_MESSAGE }, { status: 400 });
+      }
+      const tool = await changeToolPassword(slug, body.currentPassword, body.newPassword);
+      if (!tool) return NextResponse.json({ error: "Tool not found" }, { status: 404 });
+      return NextResponse.json({ tool: getToolMetadata(tool) }, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
 
     if (body && Object.hasOwn(body, "password")) {
       if (!isToolPassword(body.password)) {

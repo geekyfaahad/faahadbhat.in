@@ -8,6 +8,7 @@ export function ToolPasswordDialog({
   description,
   submitLabel,
   newPassword = false,
+  changing = false,
   status,
   onSubmit,
   onClose,
@@ -16,12 +17,15 @@ export function ToolPasswordDialog({
   description?: string;
   submitLabel: string;
   newPassword?: boolean;
+  changing?: boolean;
   status?: ReactNode;
-  onSubmit: (password: string) => Promise<void>;
+  onSubmit: (password: string, currentPassword?: string) => Promise<void>;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const current = useRef<HTMLInputElement>(null);
+  const confirmation = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const [busy, setBusy] = useState(false);
@@ -31,7 +35,7 @@ export function ToolPasswordDialog({
     const element = dialog.current;
     const trigger = document.activeElement;
     element?.showModal();
-    input.current?.focus();
+    (current.current ?? input.current)?.focus();
     return () => {
       element?.close();
       if (trigger instanceof HTMLElement) trigger.focus();
@@ -46,14 +50,19 @@ export function ToolPasswordDialog({
       setError(TOOL_PASSWORD_INVALID_MESSAGE);
       return;
     }
+    if (changing && confirmation.current?.value !== password) {
+      setError("The new passwords don’t match.");
+      confirmation.current?.select();
+      return;
+    }
     setError("");
     setBusy(true);
     try {
-      await onSubmit(password);
+      await onSubmit(password, current.current?.value);
       onClose();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Please try again.");
-      input.current?.select();
+      (current.current ?? input.current)?.select();
     } finally {
       setBusy(false);
     }
@@ -73,8 +82,15 @@ export function ToolPasswordDialog({
       <form onSubmit={submit} className="space-y-4 p-6">
         <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
         {description && <p id={descriptionId} className="text-sm text-gray-600">{description}</p>}
+        {changing && (
+          <label className="block space-y-1.5 text-sm">
+            <span>Current tool password</span>
+            <input ref={current} type="password" autoComplete="current-password" readOnly={busy} required
+              className="w-full rounded-lg border border-black/20 bg-white px-3 py-2 focus-visible:outline-[#f27b53]" />
+          </label>
+        )}
         <label className="block space-y-1.5 text-sm">
-          <span>Tool password</span>
+          <span>{changing ? "New password" : "Tool password"}</span>
           <input
             ref={input}
             type="password"
@@ -84,6 +100,13 @@ export function ToolPasswordDialog({
             className="w-full rounded-lg border border-black/20 bg-white px-3 py-2 text-[#191916] focus-visible:outline focus-visible:outline-[#f27b53]"
           />
         </label>
+        {changing && (
+          <label className="block space-y-1.5 text-sm">
+            <span>Confirm new password</span>
+            <input ref={confirmation} type="password" autoComplete="new-password" readOnly={busy} required
+              className="w-full rounded-lg border border-black/20 bg-white px-3 py-2 focus-visible:outline-[#f27b53]" />
+          </label>
+        )}
         {status}
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-end gap-2">

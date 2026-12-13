@@ -339,6 +339,22 @@ function legacyArchivePath(tool: ToolRecord, archive: ToolArchive): string {
   return path.join(getToolDir(tool.slug), "zips", archive.safeFileName);
 }
 
+// Rewrap the existing archive key. The ZIP ciphertext and download URLs stay unchanged.
+export function changeToolPassword(slug: string, currentPassword: string, newPassword: string) {
+  return updateManifest(async (records) => {
+    const tool = records.find((record) => record.slug === slug);
+    if (!tool) return null;
+    if (!tool.encryption) throw new ToolAccessError("Set a ZIP password first.", 409);
+    const dek = await unwrapDekWithPassword(slug, currentPassword, tool.encryption);
+    if (!dek) throw new ToolAccessError("The current tool password is incorrect.", 403);
+    const { encryption } = await createPasswordProtection(slug, newPassword, dek);
+    tool.encryption = encryption;
+    tool.updatedAt = new Date().toISOString();
+    await writeToolsManifest(records);
+    return tool;
+  });
+}
+
 export function protectExistingTool(slug: string, password: string): Promise<ToolRecord | null> {
   return updateManifest(async (records) => {
     const index = records.findIndex((tool) => tool.slug === slug);

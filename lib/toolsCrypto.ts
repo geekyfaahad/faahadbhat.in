@@ -58,12 +58,11 @@ function derivePasswordKey(password: string, salt: Buffer) {
   return scrypt(password, salt, KEY_BYTES, { N: 32768, r: 8, p: 3, maxmem: 48 * 1024 * 1024 });
 }
 
-export async function createPasswordProtection(slug: string, password: string) {
+export async function createPasswordProtection(slug: string, password: string, dek: Buffer = randomBytes(KEY_BYTES)) {
   if (!isToolPassword(password)) {
     throw new Error(TOOL_PASSWORD_INVALID_MESSAGE);
   }
   const salt = randomBytes(16);
-  const dek = randomBytes(KEY_BYTES);
   const kek = await derivePasswordKey(password, salt);
   const encryption: ToolEncryptionMeta = {
     algorithm: "aes-256-gcm",

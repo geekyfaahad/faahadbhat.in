@@ -245,8 +245,8 @@ export const ToolsAdmin = () => {
     setPasswordAction({ tool, files });
   };
 
-  const applyToolPassword = async (toolPassword) => {
-    const { tool, files } = passwordAction;
+  const applyToolPassword = async (toolPassword, currentPassword) => {
+    const { tool, files, changing } = passwordAction;
     const url = `/api/tools/${encodeURIComponent(tool.slug)}`;
     let response;
     if (files) {
@@ -265,12 +265,13 @@ export const ToolsAdmin = () => {
       response = await fetch(url, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: toolPassword }),
+        body: JSON.stringify(changing ? { currentPassword, newPassword: toolPassword } : { password: toolPassword }),
       });
     }
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not save ZIP protection.');
     await loadTools();
+    if (changing) return notify('ZIP password changed. Save your new password securely.');
     notify(files
       ? `Added ${files.length} ZIP file(s) to "${tool.name}".`
       : `Encrypted existing ZIPs for "${tool.name}".`);
@@ -637,6 +638,16 @@ export const ToolsAdmin = () => {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {tool.passwordProtected && (
+                            <button
+                              type="button"
+                              disabled={uploading}
+                              onClick={() => setPasswordAction({ tool, changing: true })}
+                              className="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded text-sm transition-colors"
+                            >
+                              Change Password
+                            </button>
+                          )}
                           {tool.passwordProtected ? (
                             <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded text-sm transition-colors">
                               + Add ZIP(s)
@@ -744,13 +755,16 @@ export const ToolsAdmin = () => {
         )}
         {passwordAction && (
           <ToolPasswordDialog
-            title={passwordAction.files ? 'Add encrypted ZIPs' : 'Set ZIP password'}
-            description={passwordAction.files
+            changing={passwordAction.changing}
+            title={passwordAction.changing ? 'Change ZIP password' : passwordAction.files ? 'Add encrypted ZIPs' : 'Set ZIP password'}
+            description={passwordAction.changing
+              ? `Choose a new password for “${passwordAction.tool.name}”. Existing downloads and earlier backups still use their original passwords.`
+              : passwordAction.files
               ? `Enter the existing password for "${passwordAction.tool.name}".`
               : `Choose a unique password to encrypt and unlock "${passwordAction.tool.name}".`}
             newPassword={!passwordAction.files}
             status={zipProgress && <ZipUploadProgress upload={zipProgress} />}
-            submitLabel={passwordAction.files ? 'Add ZIPs' : 'Encrypt ZIPs'}
+            submitLabel={passwordAction.changing ? 'Save password' : passwordAction.files ? 'Add ZIPs' : 'Encrypt ZIPs'}
             onSubmit={applyToolPassword}
             onClose={() => setPasswordAction(null)}
           />
