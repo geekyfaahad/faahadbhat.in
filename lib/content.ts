@@ -51,8 +51,12 @@ export async function readContent(): Promise<Content> {
   }
 }
 
+export function publishedArticles(content: Content) {
+  return content.posts.filter(p => p.published).sort((a,b) => b.date.localeCompare(a.date));
+}
+
 export async function articles() {
-  return (await readContent()).posts.filter(p => p.published).sort((a,b) => b.date.localeCompare(a.date));
+  return publishedArticles(await readContent());
 }
 
 const state = globalThis as typeof globalThis & { portfolioWrites?: Promise<void> };

@@ -2,7 +2,7 @@ import { publicRobots } from "../lib/robots";
 import { publisher } from "../lib/blogUrls";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "@fontsource-variable/newsreader/standard.css";
+import "@fontsource-variable/newsreader/wght.css";
 import "./globals.css";
 
 const satoshi = localFont({
@@ -12,6 +12,7 @@ const satoshi = localFont({
     { path: "./fonts/Satoshi-Bold.woff2", weight: "700" },
   ],
   variable: "--font-satoshi",
+  preload: false,
   display: "swap",
 });
 export const metadata: Metadata = {

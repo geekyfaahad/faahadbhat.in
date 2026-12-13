@@ -49,6 +49,7 @@ h1 { font-size:clamp(52px,6.2vw,85px); overflow-wrap:anywhere; }
 .socials svg { width:21px; height:21px; stroke-width:1.85; }
 .landscape { position:absolute; width:55.5%; height:auto; right:-2.9%; top:50%; transform:translateY(-50%); mix-blend-mode:multiply; pointer-events:none; }
 .block-section { border-top:1px solid var(--line); padding:42px 0 70px; }
+.hero ~ .block-section:not(#work) { content-visibility:auto; contain-intrinsic-height:auto 400px; }
 .between,.foot-top { justify-content:space-between; gap:18px; }
 .section-heading { margin:0 0 27px; }
 .section-heading h2 { font-size:clamp(36px,3.35vw,49px); gap:15px; padding-top:5px; }

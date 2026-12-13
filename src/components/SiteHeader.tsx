@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import avatar from "./avatar.webp";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 export function Brand() {
   return <Link className="brand" href="/" aria-label="Faahad Bhat home">
-    <Image src="/faahad.webp" width={42} height={42} alt="" priority unoptimized />
+    <Image src={avatar} width={42} height={42} alt="" loading="eager" unoptimized />
     Faahad Bhat
   </Link>;
 }
@@ -23,7 +24,7 @@ export function SiteHeader() {
         <Link key={href} href={href} onClick={() => setOpen(false)}
           aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}>{label}</Link>)}
     </nav>
-    <Link href="/contact" className="pill">Let’s talk <ArrowUpRight size={17} /></Link>
+    <Link href="/contact" prefetch={false} className="pill">Let’s talk <ArrowUpRight size={17} /></Link>
     <button className="menu" aria-expanded={open} aria-controls="navigation"
       aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
       {open ? <X/> : <Menu/>}
