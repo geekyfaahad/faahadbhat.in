@@ -54,6 +54,8 @@ test("homepage answers and public discovery files are available without JavaScri
   assert.match(search, /action="\/blog"/);
   assert.ok(faq.mainEntity.length >= 3);
   for (const question of faq.mainEntity) {
+    const length = question.acceptedAnswer.text.trim().split(/\s+/).length;
+    assert.ok(length >= 40 && length <= 50, question.name + " has " + length + " words");
     assert.ok(body.includes('id="' + new URL(question.url).hash.slice(1) + '"'));
     assert.ok(body.includes(question.name + '</h3><p class="home-answer">' + question.acceptedAnswer.text + '</p>'));
   }

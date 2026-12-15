@@ -9,18 +9,18 @@ import { Site, Gallery, Cv, Socials, SectionHeading } from "./Site";
 import { publishedArticles, readContent } from "../../lib/content";
 import { ArticleList } from "./Writing";
 import Link from "next/link";
-import { cover, origin, publisher } from "../../lib/blogUrls";
+import { cover, origin } from "../../lib/blogUrls";
 import { SectionTool } from "./SectionTool";
 
 const answers = [
   ["developer", "Who is Faahad Bhat?",
-    "Faahad Bhat is a full stack developer based in Srinagar, Kashmir. He builds web apps with React and Python. His work ranges from tools that help travel agents plan trips to apps that help shop owners print bills."],
+    "Faahad Bhat is a full stack developer based in Srinagar, Kashmir. He builds web apps with React and Python. His work ranges from tools that help travel agents plan trips to apps that help shop owners print bills. He also writes about web development."],
   ["travel", "How does TravYaam help a travel agent?",
-    "TravYaam is a tool for travel teams to track a trip from the first call to the final booking. An agent can look up a guest, check the route they chose and see when to call back."],
+    "TravYaam is a tool for travel teams to track a trip from the first call to the final booking. An agent can look up a guest, see the route they chose and find out when to call back. Each agency keeps its records separate."],
   ["news", "How does Awaaz AI check a news claim?",
-    "Awaaz AI is a search tool that finds news reports about a claim. It looks for the meaning of a phrase, so the words need not match. You can then read a short account of what the sources say."],
+    "Awaaz AI is a search tool that finds news reports about a claim. It looks for the meaning of a phrase, so the words need not match. You can read a short summary, then compare the claim with what the sources actually said."],
   ["invoices", "What happens if I reload a draft in Bill Book?",
-    "Bill Book saves your draft in the browser as you work. If you refresh the page, you can pick up where you left off. When you print the bill, the app leaves out the buttons and edit fields."],
+    "Bill Book saves your draft in the browser as you work. If you refresh the page, you can pick up where you left off and add more items. When you print the bill, the app leaves out the buttons and edit fields."],
   ["stack", "What does a full stack developer do?",
     "A full stack developer builds both the screen you use and the code that runs on the server. For a school app, that might mean a React form to mark each child present and a Python service to save the class record."],
 ] as const;
@@ -38,10 +38,12 @@ export async function HomePage() {
   const content = await readContent();
   const profile = portfolioFrom(content);
   const posts = publishedArticles(content).slice(0, 3);
+  const author = { "@id": origin + "/#person" };
   const schema = [
     {
       "@type": "FAQPage", "@id": origin + "/#questions", name: "Questions about Faahad Bhat’s work",
       description: "How Faahad builds web apps for travel teams, news research and invoicing.",
+      author, publisher: author, inLanguage: "en",
       url: origin + "/#questions", isPartOf: { "@id": origin + "/#website" },
       speakable: { "@type": "SpeakableSpecification", cssSelector: [".home-answer"] },
       mainEntity: answers.map(([id, name, text]) => ({
@@ -52,12 +54,13 @@ export async function HomePage() {
     {
       "@type": "HowTo", name: "How to send a project brief", url: origin + "/#brief",
       description: "Describe the task and the people who need it, then send Faahad the details.",
+      author, inLanguage: "en", mainEntityOfPage: origin + "/#brief",
       step: steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
     },
     ...posts.map(post => ({
       "@type": "Article", headline: post.title, url: origin + "/blog/" + post.slug,
-      datePublished: post.date, author: publisher, description: post.excerpt,
-      dateModified: post.updatedAt, publisher, mainEntityOfPage: origin + "/blog/" + post.slug,
+      datePublished: post.date, author, description: post.excerpt,
+      dateModified: post.updatedAt, publisher: author, mainEntityOfPage: origin + "/blog/" + post.slug,
       image: cover(post),
     })),
   ];
@@ -129,7 +132,7 @@ export async function HomePage() {
       </div>
     </section>
     <section className="block-section">
-      <SectionHeading id="brief">How to send a project brief</SectionHeading>
+      <h2 className="brief-title" id="brief">How to send a project brief</h2>
       <ol className="brief-steps">{steps.map(step => <li key={step}>{step}</li>)}</ol>
       <Link className="pill" href="/contact">Open contact form</Link>
     </section>

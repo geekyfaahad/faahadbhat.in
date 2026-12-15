@@ -91,6 +91,7 @@ h1 { font-size:clamp(52px,6.2vw,85px); overflow-wrap:anywhere; }
 .home-qa>div { display:grid; grid-template-columns:1fr 2fr; gap:8px 6%; }
 .home-qa h3 { font-size:20px; font-weight:700; line-height:1.3; }
 .home-answer,.brief-steps { font-size:18px; max-width:66ch; }
+.brief-title { font:480 clamp(28px,3.35vw,49px)/1.1 var(--serif); letter-spacing:-.035em; margin-bottom:24px; }
 .brief-steps { list-style:decimal; padding-left:1.4em; margin-bottom:24px; }
 .brief-steps li+li { margin-top:10px; }
 @media(max-width:780px) {
