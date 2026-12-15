@@ -8,9 +8,6 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  experimental: {
-    inlineCss: true,
-  },
   images: {
     minimumCacheTTL: 31536000,
   },

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { HomePage } from "../src/components/HomePage";
 
 export const metadata: Metadata = {
-  title: "Faahad Bhat — Full Stack Developer | React, Python, AI Systems",
+  title: { absolute: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python" },
   description:
-    "Portfolio of Faahad Bhat, full-stack developer specializing in SaaS platforms, AI integrations, and scalable web applications using React, Next.js, and Python.",
+    "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
   keywords:
     "Full Stack Developer, Python Developer, React Developer, Flask, Django, JavaScript, Web Development, Kashmir, India, Geeky Faahad, Faahad Bhat",
   authors: [{ name: "Faahad Bhat" }],
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://faahadbhat.com/",
-    title: "Faahad Bhat — Full Stack Developer | React, Python, AI Systems",
+    title: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python",
     description:
-      "Portfolio of Faahad Bhat, full-stack developer specializing in SaaS platforms, AI integrations, and scalable web applications using React, Next.js, and Python.",
+      "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
     siteName: "Geeky Faahad Portfolio",
     locale: "en_US",
     images: [
@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Faahad Bhat — Full Stack Developer | React, Python, AI Systems",
+    title: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python",
     description:
-      "Portfolio of Faahad Bhat, full-stack developer specializing in SaaS platforms, AI integrations, and scalable web applications using React, Next.js, and Python.",
+      "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
     creator: "@faahadbhat",
     site: "@faahadbhat",
     images: ["https://faahadbhat.com/faahad.webp"],
@@ -55,6 +55,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Faahad Bhat",
+  "@id": origin + "/#person",
   alternateName: "Geeky Faahad",
   jobTitle: "Full Stack Developer",
   description:
@@ -69,7 +70,8 @@ const personJsonLd = {
   ],
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Kashmir",
+    addressLocality: "Srinagar",
+    addressRegion: "Jammu and Kashmir",
     addressCountry: "IN",
   },
   knowsAbout: [
@@ -87,9 +89,11 @@ const personJsonLd = {
   worksFor: {
     "@type": "Organization",
     name: "Chasing Horizons",
+    url: "https://chasing-horizons.com/",
+    description: "Travel agency offering tours in Kashmir.",
   },
   knowsLanguage: ["English", "Hindi", "Kashmiri"],
-  nationality: "Indian",
+  nationality: { "@type": "Country", name: "India" },
 };
 
 export const dynamic = "force-dynamic";
@@ -102,7 +106,13 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context":"https://schema.org", "@type":"WebSite", url:origin, name:publisher.name, publisher, keywords:metadata.keywords,
+        "@context":"https://schema.org", "@type":"WebSite", "@id": origin + "/#website", url:origin + "/", name:publisher.name,
+        description:metadata.description, inLanguage:"en", publisher:{"@id":personJsonLd["@id"]}, keywords:metadata.keywords,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: origin + "/blog?q={search_term_string}" },
+          "query-input": "required name=search_term_string",
+        },
       }) }} />
       <HomePage />
     </>

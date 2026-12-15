@@ -6,7 +6,7 @@ export const initialPortfolio = {
   revision: "",
   location: "Srinagar, Kashmir",
   role: "Full-stack developer & AI engineer",
-  intro: "I build web applications, SaaS platforms, and AI tools with Python, React, and Next.js.",
+  intro: "I build web apps and AI tools with Python, React and Next.js. My work helps teams plan trips, track stock and check news claims.",
   summary: "I’m a developer from Srinagar. I’ve built software for travel agencies, schools and pharmacies. Today I work across engineering and marketing at Chasing Horizons.",
   bio: "I’m a full-stack developer based in Srinagar, Kashmir. I build Python APIs, React interfaces, and AI search tools. At Chasing Horizons, I work as a digital marketing expert specializing in local SEO and analytics.",
   projects,

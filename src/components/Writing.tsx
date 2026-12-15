@@ -10,7 +10,7 @@ export function ArticleList({posts, heading:Heading="h3"}: {heading?:"h2"|"h3"; 
   return <div className="writing-list">
     {posts.map(p => <Link href={"/blog/" + p.slug} key={p.id}>
       <time dateTime={p.date}>{articleDate(p.date)}</time>
-      <Heading>{p.title}</Heading><span>{p.readTime}</span><ArrowUpRight size={20}/>
+      <Heading id={"article-"+p.slug}>{p.title}</Heading><span>{p.readTime}</span><ArrowUpRight size={20}/>
     </Link>)}
   </div>;
 }

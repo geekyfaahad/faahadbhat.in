@@ -130,14 +130,14 @@ export const projects: Project[] = [
     name: "TravYaam", slug: "travyaam", year: "2025", category: "Travel CRM",
     image: "/Trvavel-CRM.webp", href: "https://yaamtravelcrm.com",
     stack: "FastAPI · Python · PostgreSQL · Redis",
-    description: "A workspace for travel agencies to manage leads, itineraries and bookings.",
+    description: "Travel agents can plan a trip, track a lead and check each booking in one place. Each agency keeps its own client records.",
     details: "I built the backend for the travel CRM at Yaam Web Solutions. A lead can turn into a custom itinerary and several follow-ups before anyone books a trip. The API keeps that history together while separating each agency’s customer data and staff permissions."
   },
   {
     name: "Awaaz AI", slug: "awaaz-ai", category: "AI fact-checking",
     image: "/awaaz.webp", href: "https://awaaz-rag.vercel.app",
     stack: "Next.js · OpenAI · Gemini · Vector search",
-    description: "An AI research tool for checking news claims against relevant reporting.",
+    description: "Enter a claim to find news reports that cover it. Awaaz AI brings the key points together so you can check the sources.",
     details: "A claim and a headline rarely use the same words. Awaaz searches for related reporting by meaning, using embeddings to retrieve passages. The language model then works from those passages to summarize the evidence behind a claim."
   },
   {

@@ -36,3 +36,32 @@ test("search results and private pages retain their own policies", async () => {
     await checkPage(path, privateRobots);
   }
 });
+
+test("homepage answers and public discovery files are available without JavaScript", async t => {
+  const html = await (await get("/")).text();
+  const [head] = html.split("</head>");
+  assert.match(head, /<link rel="sitemap"[^>]*href="\/sitemap.xml"/);
+  assert.match(await (await get("/robots.txt")).text(), /Sitemap: .*\/sitemap.xml/);
+  assert.match(await (await get("/llms.txt")).text(), /Faahad Bhat/);
+  const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+  const faq = data.find(item => item["@type"] === "FAQPage");
+  assert.ok(URL.canParse(data.find(item => item["@type"] === "Person").worksFor.url));
+  assert.match(data.find(item => item["@type"] === "WebSite").potentialAction.target.urlTemplate, /\/blog\?q=/);
+  const body = html.split("</head>")[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  assert.equal((body.match(/<h1\b/g) || []).length, 1);
+  const search = body.match(/<form\b[^>]*toolname="siteSearch"[^>]*>/)?.[0] ?? "";
+  assert.match(search, /action="\/blog"/);
+  assert.ok(faq.mainEntity.length >= 3);
+  for (const question of faq.mainEntity) {
+    assert.ok(body.includes('id="' + new URL(question.url).hash.slice(1) + '"'));
+    assert.ok(body.includes(question.name + '</h3><p class="home-answer">' + question.acceptedAnswer.text + '</p>'));
+  }
+  const articles = data.filter(item => item["@type"] === "Article");
+  assert.equal(articles.length, (body.match(/<time\b/g) || []).length);
+  for (const article of articles) assert.ok(body.includes('dateTime="' + article.datePublished + '"'));
+  const text = body.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+  const words = text.split(" ").length;
+  assert.ok(words >= 300);
+  t.diagnostic(words + " words, " + faq.mainEntity.length + " answers, " + articles.length + " dated articles");
+});

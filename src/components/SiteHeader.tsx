@@ -9,7 +9,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 
 export function Brand() {
   return <Link className="brand" href="/" aria-label="Faahad Bhat home">
-    <Image src={avatar} width={42} height={42} alt="" loading="eager" unoptimized />
+    <Image src={avatar} width={42} height={42} alt="" loading="lazy" unoptimized />
     Faahad Bhat
   </Link>;
 }

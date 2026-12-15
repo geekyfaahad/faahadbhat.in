@@ -30,9 +30,9 @@ export function Site({children}: {children: React.ReactNode}) {
   </>;
 }
 
-export function SectionHeading({children, href, label}: {children: React.ReactNode; href?: string; label?: string}) {
+export function SectionHeading({children, href, label, id}: {id?: string; children: React.ReactNode; href?: string; label?: string}) {
   return <div className="section-heading between">
-    <h2><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <h2 id={id}><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
       {[0,30,60,90,120,150].map(deg => <path key={deg} d="M16 0v32" stroke="currentColor" strokeWidth="3.5" transform={"rotate("+deg+" 16 16)"}/>)}
     </svg>{children}</h2>
     {href && <Link className="text-link" href={href}>{label}<ArrowUpRight size={17}/></Link>}
@@ -57,7 +57,7 @@ export function Gallery({projects, featured = false}: {projects: Project[]; feat
     {projects.slice(0,featured ? 2 : undefined).map(p =>
       <Link key={p.slug} href={"/work/"+p.slug} className="project">
         <Artwork project={p}/>
-        <h3 className="between">{p.name} <ArrowUpRight/></h3>
+        <h3 id={"project-"+p.slug} className="between">{p.name} <ArrowUpRight/></h3>
         <p>{p.description}</p>
       </Link>)}
   </div>;
