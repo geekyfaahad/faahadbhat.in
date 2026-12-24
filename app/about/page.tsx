@@ -3,7 +3,11 @@ export const dynamic = "force-dynamic";
 import Image from "next/image";
 import { Site, Cv, Socials, SectionHeading } from "../../src/components/Site";
 import { EXPERIENCE, SKILL_GROUPS } from "../../src/data/projects";
-export const metadata = { title:"About" };
+export const metadata = {
+  title: "About",
+  description: "Explore Faahad Bhat’s work history, education and skills across full stack development, Python APIs, AI search and local SEO in Srinagar.",
+  alternates: { canonical: "/about" },
+};
 export default async function About() {
   const { bio } = await readPortfolio();
   const match = /\blocal SEO\b/i.exec(bio);

@@ -2,8 +2,9 @@ import { origin, publisher } from "../lib/blogUrls";
 import type { Metadata } from "next";
 import { HomePage } from "../src/components/HomePage";
 
+const title = "Faahad Bhat | Full Stack Developer in Kashmir";
 export const metadata: Metadata = {
-  title: { absolute: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python" },
+  title: { absolute: title },
   description:
     "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
   keywords:
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://faahadbhat.com/",
-    title: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python",
+    title,
     description:
       "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
     siteName: "Geeky Faahad Portfolio",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Faahad Bhat | Full Stack Developer in Kashmir - React & Python",
+    title,
     description:
       "Faahad Bhat is a full stack developer in Srinagar, Kashmir. Explore web apps, AI tools and travel software built with React, Next.js and Python.",
     creator: "@faahadbhat",

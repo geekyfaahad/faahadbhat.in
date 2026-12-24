@@ -76,14 +76,16 @@ export const PERSONAL_PROJECTS = [
     name: 'Profiler',
     year: '2026',
     stack: 'Flask · Python',
-    description: 'Utility for downloading Pinterest profile pictures in Full HD.',
+    description: 'Download a Pinterest profile picture with a small Python and Flask utility, then check its dimensions before using it in your design.',
+    details: 'Utility for downloading Pinterest profile pictures in Full HD.',
     href: 'https://github.com/geekyfaahad/Pinterest-Profile-Picture-Downloader',
   },
   {
     name: 'Awaaz',
     year: '2024',
     stack: 'FastAPI · Python · Security · Async',
-    description:
+    description: 'Explore a Python news aggregation API that uses FastAPI to fetch reports, filter by time and extract relevant details from each story.',
+    details:
       'Async news aggregator featuring encrypted requests, timeframe filtering, and focused data parsing.',
     href: 'https://github.com/geekyfaahad/awaaz',
   },
@@ -91,7 +93,8 @@ export const PERSONAL_PROJECTS = [
     name: 'Drive Store',
     year: '2024',
     stack: 'Firebase · JavaScript',
-    description:
+    description: 'Organize files and folders in a Firebase cloud drive with email verification, password recovery and folder navigation.',
+    details:
       'Cloud file and folder storage with authentication, email verification, password reset, and dynamic navigation.',
     href: 'https://github.com/geekyfaahad/drive-store',
   },
@@ -99,7 +102,8 @@ export const PERSONAL_PROJECTS = [
     name: 'Tell Weather',
     year: '2024',
     stack: 'JavaScript · Unsplash API · Weather API',
-    description:
+    description: 'Look up current weather conditions by city in a JavaScript app that pairs live weather data with location photography from Unsplash.',
+    details:
       'Real-time weather tracker paired with city-specific photography and responsive UI.',
     href: 'https://github.com/geekyfaahad/tell-weather',
   },
@@ -144,14 +148,16 @@ export const projects: Project[] = [
     name: "Bill Book", slug: "bill-book", category: "Invoicing",
     image: "/bill-book.webp", href: "https://github.com/geekyfaahad/Bill-Book",
     stack: "React · Vite · TypeScript · Tailwind CSS · Zustand",
-    description: "A browser-based invoice and cash memo maker with print-ready layouts.",
+    description: "Create invoices and cash memos in the browser, keep edits through a refresh and print a clean copy for a customer.",
     details: "I wanted a short path from entering line items to printing a bill. The app keeps invoice state locally, so edits survive a refresh. Print styles turn the editable bill into a document without the surrounding controls."
   },
   ...COMPANY_SYSTEMS.slice(0, 2).map(p => ({
-    ...p, slug: p.name.toLowerCase(), category: "Business software", description: p.subtitle,
+    ...p, slug: p.name.toLowerCase(), category: "Business software",
+    description: p.name === "EduYaam"
+      ? "Manage attendance, fees and student records with a school ERP that combines local SQLite storage and a PostgreSQL database in the cloud."
+      : "Track medicine stock, expiry dates, suppliers and sales in a pharmacy inventory system built with FastAPI and Python.",
   })),
   ...PERSONAL_PROJECTS.map(p => ({
     ...p, slug: p.name.toLowerCase().replaceAll(" ", "-"), category: "Open source",
-    details: p.description, description: p.name === "Awaaz" ? "News aggregation API" : p.stack,
   })),
 ];
