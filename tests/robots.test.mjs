@@ -14,9 +14,11 @@ async function get(path) {
 async function checkPage(path, expected) {
   const res = await get(path);
   assert.equal(res.headers.get("x-robots-tag"), expected, path + " HTTP header");
-  const head = (await res.text()).split("</head>")[0];
+  const html = await res.text();
+  const head = html.split("</head>")[0];
   const tags = [...head.matchAll(/<meta name="robots" content="([^"]+)"/g)];
   assert.deepEqual(tags.map(match => match[1]), [expected], path + " HTML metadata");
+  return html;
 }
 
 test("every published sitemap page and article inherits the public policy", async t => {
@@ -25,12 +27,33 @@ test("every published sitemap page and article inherits the public policy", asyn
   assert.ok(paths.includes("/") && paths.includes("/blog"));
   const articles = paths.filter(path => path.startsWith("/blog/"));
   assert.ok(articles.length > 0, "No published articles found in the sitemap");
-  for (const path of paths) await checkPage(path, publicRobots);
-  t.diagnostic(paths.length + " public pages, including " + articles.length + " articles");
+  const topics = new Set();
+  for (const path of paths) {
+    const html = await checkPage(path, publicRobots);
+    assert.doesNotMatch(html, /<a\b[^>]*href="(?:https?:\/\/[^/"]+)?\/blog\?q=/, path + " links to a search result");
+    if (path === "/blog") {
+      for (const article of articles) assert.ok(html.includes('href="' + article + '"'), article + " missing from the blog");
+    }
+    if (path.startsWith("/blog/")) {
+      const form = html.match(/<form\b[^>]*aria-label="Search articles by topic"[^>]*>[\s\S]*?<\/form>/)?.[0] ?? "";
+      if (!form) continue;
+      assert.match(form, /action="\/blog"/, path);
+      assert.match(form, /method="get"/i, path);
+      const buttons = [...form.matchAll(/<button\b(?=[^>]*\bname="q")[^>]*\bvalue="([^"]+)"/g)].map(m => m[1]);
+      assert.ok(buttons.length, path + " topic search buttons");
+      for (const topic of buttons) topics.add(topic);
+    }
+  }
+  assert.ok(topics.size, "No topic search buttons found");
+  t.diagnostic(paths.length + " public pages, including " + articles.length + " articles and " + topics.size + " topics");
 });
 
 test("search results and private pages retain their own policies", async () => {
-  await checkPage("/blog?q=React", searchRobots);
+  for (const topic of ["React", "API design"]) {
+    const html = await checkPage("/blog?" + new URLSearchParams({q: topic}), searchRobots);
+    assert.match(html, /<link rel="canonical" href="https?:\/\/[^/"]+\/blog"/);
+    assert.match(html, /<a\b[^>]*href="\/blog\/[^"]+"/);
+  }
   for (const path of ["/login", "/page-generator", "/blog/admin", "/blog/admin/tools",
     "/blog/admin/portfolio", "/blog/admin/inbox"]) {
     await checkPage(path, privateRobots);

@@ -75,7 +75,13 @@ export default async function Post(props:Props) {
         <img src={post.featuredImage} alt={post.imageAlt} referrerPolicy="no-referrer" />
       </div>}
       <div className="prose-body" dangerouslySetInnerHTML={{__html:html}}/>
-      <div className="actions">{post.tags.map(tag=><Link className="text-link" href={"/blog?q="+encodeURIComponent(tag)} key={tag}>#{tag}</Link>)}</div>
+      {post.tags.length > 0 && (
+        <form className="actions" role="search" aria-label="Search articles by topic" action="/blog" method="get">
+          {post.tags.map(tag => (
+            <button className="text-link" key={tag} type="submit" name="q" value={tag}>#{tag}</button>
+          ))}
+        </form>
+      )}
       <Link href="/blog" className="back"><ArrowLeft size={17}/> All writing</Link>
     </article>
     {more.length>0 && <section className="block-section"><SectionHeading>Related articles</SectionHeading><ArticleList posts={more}/></section>}
