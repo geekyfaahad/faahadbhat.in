@@ -33,5 +33,22 @@ export const metadata: Metadata = {
   },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={satoshi.variable}><head><link rel="sitemap" type="application/xml" href="/sitemap.xml" /></head><body>{children}</body></html>;
+  return (
+    <html lang="en" className={satoshi.variable}>
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-59SRWKHR" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+        <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }
