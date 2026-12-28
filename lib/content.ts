@@ -1,4 +1,4 @@
-import { slugify } from "./blogSeo";
+import { plainText, scheduled, slugify } from "./blogSeo";
 import { matches } from "./blogUrls";
 import type { Portfolio } from "./portfolio";
 import fs from "node:fs/promises";
@@ -6,10 +6,11 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sanitize from "sanitize-html";
 import published from "../src/data/publishedPosts.json";
+import guides from "../src/data/projectGuides.json";
 import { getToolsAdminAccess, TOOLS_ADMIN_PRIVATE_HEADERS } from "./toolsAdminSession";
 
 export const contentDir = path.resolve("data", "portfolio");
-export type Article = Omit<typeof published[number],"sourceUpdatedAt"> & {aliases:string[]};
+export type Article = Omit<typeof published[number],"sourceUpdatedAt"> & {aliases:string[]; publishAt?:string};
 
 function upgrade(post:Article): Article {
   if (post.slug) return {...post, aliases:post.aliases ?? []};
@@ -26,7 +27,7 @@ function upgrade(post:Article): Article {
 }
 export type Message = { id: string; name: string; email: string; message: string; createdAt: string };
 export type SitePage = { id: string; slug: string; createdAt: string; files: { path: string; size: number }[] };
-export type Content = { portfolio?:Portfolio; posts: Article[]; messages: Message[]; pages: SitePage[] };
+export type Content = { portfolio?:Portfolio; posts: Article[]; messages: Message[]; pages: SitePage[]; importedGuides?:string[] };
 const indexPath = path.join(contentDir, "index.json");
 
 export function cleanHtml(html: string) {
@@ -40,19 +41,42 @@ export function cleanHtml(html: string) {
   });
 }
 
+// Save the import history with the next content write so owner edits and deletions stick.
+const guidePosts: Article[] = guides.map(({blocks, ...guide}) => {
+  const content = cleanHtml(blocks.join(""));
+  const date = new Date(guide.publishAt).toISOString();
+  return {
+    ...guide, id:guide.slug, aliases:[], published:true, date:date.slice(0,10),
+    createdAt:"2026-12-28", updatedAt:date, seoTitle:guide.title, metaDescription:guide.excerpt,
+    featuredImage:"", imageAlt:"", content,
+    readTime:Math.ceil(plainText(content).split(/\s+/).length / 200) + " min read",
+  };
+});
+
+function includeGuides(data:Content) {
+  const imported = new Set(data.importedGuides);
+  for (const post of guidePosts) {
+    if (imported.has(post.id)) continue;
+    if (!data.posts.some(p => matches(p,post.slug))) data.posts.push(structuredClone(post));
+    imported.add(post.id);
+  }
+  data.importedGuides = [...imported];
+  return data;
+}
+
 export async function readContent(): Promise<Content> {
   try {
     const data:Content = JSON.parse(await fs.readFile(indexPath, "utf8"));
     data.posts = data.posts.map(upgrade);
-    return data;
+    return includeGuides(data);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return { posts: published.map(post => ({ ...post, aliases:[], content: cleanHtml(post.content) })), messages: [], pages: [] };
+    return includeGuides({ posts: published.map(post => ({ ...post, aliases:[], content: cleanHtml(post.content) })), messages: [], pages: [] });
   }
 }
 
-export function publishedArticles(content: Content) {
-  return content.posts.filter(p => p.published).sort((a,b) => b.date.localeCompare(a.date));
+export function publishedArticles(content: Content, now = Date.now()) {
+  return content.posts.filter(p => p.published && !scheduled(p,now)).sort((a,b) => b.date.localeCompare(a.date));
 }
 
 export async function articles() {
@@ -182,7 +206,7 @@ export function saveArticle(body: Record<string, unknown>, id?: string) {
       published: values.published === true,
       readTime: Math.ceil(plain.split(/\s+/).length / 200) + " min read",
       createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
+      updatedAt: existing?.publishAt && scheduled(existing) ? new Date(existing.publishAt).toISOString() : now,
     };
     if (existing) Object.assign(existing, post);
     else posts.unshift(post);

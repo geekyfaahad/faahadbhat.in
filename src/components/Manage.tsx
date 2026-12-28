@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArticleSeo } from "./ArticleSeo";
+import { scheduled } from "../../lib/blogSeo";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { Article, Message, SitePage } from "../../lib/content";
@@ -39,6 +40,12 @@ function useRecords<T>(url:string, key:string) {
   const status = error ? <p role="alert" className="alert">{error} <button className="underline" onClick={()=>refresh()}>Refresh</button></p>
     : busy ? <p role="status">Working…</p> : null;
   return { records, refresh, status, busy };
+}
+
+function releaseTime(post:Partial<Article>) {
+  return new Date(post.publishAt!).toLocaleString("en-IN",{
+    timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"
+  }) + " IST";
 }
 
 function Editor({post, posts, onDone, cancel}:{posts:Article[];post:Partial<Article>;onDone:()=>void;cancel:()=>void}) {
@@ -92,6 +99,7 @@ function Editor({post, posts, onDone, cancel}:{posts:Article[];post:Partial<Arti
     <div className="between"><h2>{post.id?"Edit post":"New post"}</h2>
       <button type="button" onClick={cancel} disabled={busy}>Cancel</button>
     </div>
+    {scheduled(post) && <p>Release time · {releaseTime(post)}. Drafts stay private until you resume publication.</p>}
     <label>Title<input name="title" defaultValue={post.title} required maxLength={220}/></label>
     <label>Excerpt<textarea name="excerpt" defaultValue={post.excerpt} rows={2} maxLength={600}/></label>
     <label>Tags, separated by commas<input name="tags" defaultValue={post.tags?.join(", ")}/></label>
@@ -109,7 +117,7 @@ function Editor({post, posts, onDone, cancel}:{posts:Article[];post:Partial<Arti
     <ArticleSeo draft={draft} posts={posts} insert={insert}/>
     {error && <p role="alert">{error}</p>}
     <div className="actions">
-      <button className="pill" value="publish" disabled={busy}>{post.published?"Save changes":"Publish"}</button>
+      <button className="pill" value="publish" disabled={busy}>{scheduled(post)?"Save and schedule":post.published?"Save changes":"Publish"}</button>
       <button className="pill outline-pill" value="draft" disabled={busy}>{post.published?"Move to drafts":"Save draft"}</button>
     </div>
   </form>;
@@ -126,13 +134,13 @@ export function PostsAdmin() {
     </div>
     {status}
     {records.map(post=><section key={post.id} className="record between">
-      <div><span className="eyebrow">{post.published?"Published":"Draft"} · {post.date}</span>
-        <h2>{post.published?<Link href={"/blog/"+post.slug}>{post.title}</Link>:post.title}</h2>
+      <div><span className="eyebrow">{!post.published?"Draft":scheduled(post)?"Scheduled":"Published"} · {scheduled(post)?releaseTime(post):post.date}</span>
+        <h2>{post.published && !scheduled(post)?<Link href={"/blog/"+post.slug}>{post.title}</Link>:post.title}</h2>
       </div>
       <div className="actions">
         <button disabled={busy} onClick={()=>setEditing(post)}>Edit</button>
         <button disabled={busy} onClick={()=>refresh(()=>request("/api/blog/"+post.id+"/publish","PATCH",{published:!post.published}))}>
-          {post.published?"Unpublish":"Publish"}
+          {scheduled(post)?(post.published?"Pause":"Resume schedule"):(post.published?"Unpublish":"Publish")}
         </button>
         <button disabled={busy} className="alert" onClick={()=>{
           if (confirm("Delete “"+post.title+"” permanently?")) refresh(()=>request("/api/blog/"+post.id,"DELETE"));

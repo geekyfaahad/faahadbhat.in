@@ -6,7 +6,8 @@ export async function GET(_req:Request, {params}:{params:Promise<{id:string}>}) 
   const {id}=await params;
   const post=(await articles()).find(p=>p.slug===id);
   if (!post) return new Response(null,{status:404});
-  const title=post.seoTitle || post.title;
+  // The bundled social image font lacks the rupee glyph.
+  const title=(post.seoTitle || post.title).replaceAll("₹","Rs. ");
   return new ImageResponse(<div style={{
     width:"100%", height:"100%",display:"flex",flexDirection:"column",justifyContent:"space-between",
     padding:68,background:"#faf9f5",color:"#1a1a18",borderTop:"18px solid #ef4924",

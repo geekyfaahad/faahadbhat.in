@@ -38,7 +38,7 @@ export async function generateMetadata(props:Props):Promise<Metadata> {
     keywords:articleKeywords(post),
     title:{absolute:title},description:description(post),authors:[author],alternates:{canonical:url},
     openGraph:{type:"article",siteName:name,title,description:description(post),url,
-      publishedTime:post.date,modifiedTime:post.updatedAt,authors:[author.url],tags:articleKeywords(post),images:[image]},
+      publishedTime:post.publishAt ?? post.date,modifiedTime:post.updatedAt,authors:[author.url],tags:articleKeywords(post),images:[image]},
     twitter:{card:"summary_large_image",title,description:description(post),images:[image]},
   };
 }
@@ -51,7 +51,7 @@ export default async function Post(props:Props) {
   const schema = {
     "@context":"https://schema.org","@graph":[
       {"@type":"BlogPosting","@id":url+"#article",url,mainEntityOfPage:url,headline:post.title,
-        description:description(post),image:cover(post),datePublished:post.date,dateModified:post.updatedAt,
+        description:description(post),image:cover(post),datePublished:post.publishAt ?? post.date,dateModified:post.updatedAt,
         author:{"@type":"Person",...author},publisher,inLanguage:"en",keywords:articleKeywords(post)},
       {"@type":"BreadcrumbList",itemListElement:[["Home",origin+"/"],["Writing",origin+"/blog"],[post.title,url]]
         .map(([name,item],i)=>({"@type":"ListItem",position:i+1,name,item}))},
@@ -67,7 +67,7 @@ export default async function Post(props:Props) {
       <nav aria-label="Breadcrumb" className="back flex-wrap"><Link href="/">Home</Link> / <Link href="/blog">Writing</Link> / <span aria-current="page">{post.title}</span></nav>
       <h1>{post.title}</h1>
       <div className="place flex-wrap mb-8"><Link href="/about" rel="author" className="underline">{name}</Link> ·
-        <time dateTime={post.date}>{articleDate(post.date)}</time> · {post.readTime}
+        <time dateTime={post.publishAt ?? post.date}>{articleDate(post.date)}</time> · {post.readTime}
         {post.updatedAt.slice(0,10)!==post.date && <span> · Updated <time dateTime={post.updatedAt}>{articleDate(post.updatedAt)}</time></span>}
       </div>
       {post.featuredImage && <div className="mb-8 rounded-xl overflow-hidden">

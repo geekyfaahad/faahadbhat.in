@@ -1,0 +1,283 @@
+[
+  {
+    "slug": "travel-crm-kashmir-agencies",
+    "publishAt": "2026-12-29T10:00:00+05:30",
+    "title": "Can Your Travel CRM Pass the Kashmir Handover Test?",
+    "excerpt": "Can another agent pick up a Kashmir enquiry without calling the guest twice? Try this travel CRM handover test with a sample WhatsApp lead.",
+    "focusKeyword": "travel crm",
+    "tags": [
+      "Travel",
+      "Kashmir",
+      "CRM"
+    ],
+    "secondaryKeywords": "travel CRM software, Srinagar tour operators, WhatsApp enquiries",
+    "blocks": [
+      "<p>A traveller messages your Srinagar office at 8 pm. “Four adults, two rooms, five nights in April. Can we do Gulmarg first?” The next morning a different agent answers the phone. The traveller has ten minutes before a flight. What does your agent ask?</p>",
+      "<p>If the first question is “How many people are travelling?”, the handover has already failed. That makes a useful buying test for a travel CRM. Give two agents the same fictional enquiry, let only one read the chat, and see how far the other can get.</p>",
+      "<h2>Give the first agent three minutes</h2>",
+      "<p>Ask them to enter the message using whatever system you already have. A spreadsheet is fine. Now add one more message. “My parents might join. Please price both options. I can take a call tomorrow at noon.”</p>",
+      "<p>The important word is <em>might</em>. An agent who changes four adults to six has just lost the original request. I’d expect the record to look something like this.</p>",
+      "<table><thead><tr><th>Field</th><th>What the next agent sees</th></tr></thead><tbody><tr><td>Trip</td><td>April, five nights. Exact dates open.</td></tr><tr><td>Option A</td><td>Four adults, two rooms</td></tr><tr><td>Option B</td><td>Six adults, third room to confirm</td></tr><tr><td>Preference</td><td>Start in Gulmarg if possible</td></tr><tr><td>Next action</td><td>Assigned agent to call at noon tomorrow, with date and time zone recorded</td></tr></tbody></table>",
+      "<h2>Take the original agent out of the room</h2>",
+      "<p>Hand the second agent the phone number. Start a timer. Can they find the enquiry, explain both options and name the person responsible for the next call? Ask them to open the latest quote. At this stage the correct answer is that nobody has sent one.</p>",
+      "<p>Now let the guest reply through the website using the same phone number. A good system should flag a possible match. Let an agent decide whether to merge it. Family members can share a number and plan separate trips.</p>",
+      "<h2>Score the handover before buying</h2>",
+      "<p>Award a point for each successful step. Look for the right enquiry, both options, open questions, the next action and a single callback. Record the elapsed time separately. Run the same test in the proposed CRM with the salesperson’s hands off the keyboard.</p>",
+      "<p>If a shared sheet scores five and the team rarely misses calls, keep it. If the score falls whenever shifts change, put assignment rules and a callback queue at the top of the brief. If your team shares one login, include <a href=\"/blog/web-app-authentication\">individual accounts and sign-in</a> in that brief so you can tell who made each change.</p>",
+      "<p>I worked on the backend of <a href=\"/work/travyaam\">TravYaam</a>, where leads, itineraries and follow-ups have to work together. This is the kind of handover I would want to see before choosing what to build.</p>",
+      "<h2>Bring one missed call to a meeting</h2>",
+      "<p>Describe where the handover stopped, how many agents share enquiries and which channels they use. Leave out guest details. <a href=\"/contact#meeting\">Request a travel CRM walkthrough</a> in Srinagar or online and suggest two times that suit your team.</p>"
+    ]
+  },
+  {
+    "slug": "website-development-cost-india",
+    "publishAt": "2027-01-05T10:00:00+05:30",
+    "title": "Website Development Cost in India for a 5-Page Site",
+    "excerpt": "Compare two sample website quotes in rupees. See how content, enquiry forms, hosting and maintenance change the first-year cost of a five-page site.",
+    "focusKeyword": "website development cost in india",
+    "tags": [
+      "Web development",
+      "India",
+      "Project planning"
+    ],
+    "secondaryKeywords": "website development cost, website maintenance, website quote",
+    "blocks": [
+      "<p>A ₹35,000 website can cost more in its first year than a ₹55,000 website. The quickest way to spot the difference is to give both developers the same job, then total everything you’ll pay before the first anniversary.</p>",
+      "<p>To estimate website development cost in India, start with a job you can describe in a paragraph. Take a fictional tour business. The owner wants a homepage, two trip pages, an about page and a contact page. Enquiries should reach the office, and a staff member should be able to update trip details. There is no online payment or live availability calendar.</p>",
+      "<h2>Put both quotes on one sheet</h2>",
+      "<p>These are invented figures for a comparison exercise. Use your own quotes in both columns. Both columns assume the same deliverables and exclude taxes.</p>",
+      "<table><thead><tr><th>First-year item</th><th>Quote A</th><th>Quote B</th></tr></thead><tbody><tr><td>Design and build</td><td>₹35,000</td><td>₹55,000</td></tr><tr><td>Writing and editing</td><td>₹12,000</td><td>Included</td></tr><tr><td>Form setup and testing</td><td>₹5,000</td><td>Included</td></tr><tr><td>Domain and hosting</td><td>₹6,000</td><td>₹6,000</td></tr><tr><td>12 months of support</td><td>₹12,000</td><td>₹6,000</td></tr><tr><td><strong>Total</strong></td><td>₹70,000</td><td>₹67,000</td></tr></tbody></table>",
+      "<p>Quote B wins by ₹3,000. But suppose you already have finished copy and Quote A lets you remove that line. A drops to ₹58,000. Now it wins by ₹9,000. One question about who supplies the words reversed the decision.</p>",
+      "<h2>What does “included” actually buy?</h2>",
+      "<p>Ask the developer to take the enquiry form from start to finish. A traveller opens a trip page on a phone, follows the enquiry link and sends dates. Where does the trip name go? Who receives the message? Can someone recover the enquiry if the notification email never arrives?</p>",
+      "<p>Write down what counts as a pass. For this site, the office must be able to retrieve the trip, dates and reply address from a test submission. The owner must also be able to change a departure date without waiting for the developer. Put both checks in the quote.</p>",
+      "<h2>Ask for a second-year number</h2>",
+      "<p>At unchanged rates the recurring lines above come to ₹18,000 for A and ₹12,000 for B. Confirm renewal prices, edit limits and who controls the domain account. Ask for the price of one extra trip page. Adding five next season could matter more than the initial difference.</p>",
+      "<p>If you need to cut scope, start with one reusable trip layout. Keep the form test. A beautiful second layout gives the office little value if the first enquiry disappears. For a travel business, try a <a href=\"/blog/travel-crm-kashmir-agencies\">handover between two agents</a> as part of acceptance.</p>",
+      "<h2>A short brief you can reuse</h2>",
+      "<blockquote>We need five pages and one editable trip layout. We’ll supply photos and rough notes. Please separate writing, build, enquiry delivery, training, renewals and support. Show how we can check the first enquiry ourselves.</blockquote>",
+      "<p>Browse <a href=\"/work\">my project work</a>, then <a href=\"/contact#meeting\">request a website budget call</a> with your page list, target launch month and two suitable times. Mention your city so we can plan a local or remote meeting.</p>"
+    ]
+  },
+  {
+    "slug": "hotel-booking-engine-or-enquiry-form",
+    "publishAt": "2027-01-07T16:00:00+05:30",
+    "title": "Hotel Booking Engine or Enquiry Form? A Kashmir Hotel Test",
+    "excerpt": "Try a last-room test for a Gulmarg hotel. Decide when to accept direct bookings, when to request dates and what to ask a booking engine vendor.",
+    "focusKeyword": "hotel booking engine",
+    "tags": [
+      "Hotels",
+      "Kashmir",
+      "Web development"
+    ],
+    "secondaryKeywords": "hotel booking engine India, direct hotel bookings, hotel enquiry form",
+    "blocks": [
+      "<p>Imagine your Gulmarg hotel has one family room left for Saturday. A guest is at reception, a travel agent is on the phone and a third person has opened your website. Which of them can you promise the room to?</p>",
+      "<p>That question tells you more about whether to install a hotel booking engine than a comparison of monthly fees. Offer instant confirmation when every channel can check and reserve the same inventory reliably. Use a request form for rooms your team still needs to verify by phone.</p>",
+      "<h2>Watch what happens to the last room</h2>",
+      "<p>Ask the vendor for a test property. Set one room type to a quantity of one on Saturday and two on Sunday. Open separate browser sessions for two guests. Have both search for a two-night stay starting Saturday.</p>",
+      "<ol><li>Let the first guest start checkout. Ask when the room becomes unavailable to the second guest.</li><li>Leave the first checkout unfinished. Record whether there is a hold and when it expires.</li><li>After the hold expires, let reception reserve Saturday. Return to the first guest’s old checkout and try to finish.</li><li>Read the message on the screen and check both inboxes. There should be only one confirmed Saturday reservation.</li></ol>",
+      "<p>Run this in test mode without a real charge. If the vendor relies on another system to update availability, ask to repeat the exercise with that connection active. A successful demo inside a single calendar leaves the reception question open.</p>",
+      "<h2>A request form can still do real work</h2>",
+      "<p>For a small property that combines rooms with transfers, a guest might need help choosing a package. Collect arrival and departure dates, adults, children, room preference and one way to reply. Show what happens next, right beside the button.</p>",
+      "<blockquote>Request these dates. Our team will check the room and send the total price. Your room is reserved only when you receive a confirmation.</blockquote>",
+      "<p>Give each request a reference and an owner. If a caller changes dates, edit the original request so the desk can see what changed. That’s a similar problem to the <a href=\"/blog/travel-crm-kashmir-agencies\">travel agency handover test</a>.</p>",
+      "<h2>Where would instant booking pay off?</h2>",
+      "<p>Review the last 20 requests. Count how many the desk could have confirmed from a calendar and a fixed rate alone. For the others, list the judgement call involved. If 15 needed connecting rooms, a negotiated group price or a driver, a simpler enquiry flow might help more.</p>",
+      "<p>You can run both paths. Sell standard rooms instantly after the inventory test passes. Send group stays to a named person. Label each path clearly so guests know which one reserves a room.</p>",
+      "<a href=\"/contact#meeting\">Plan a hotel website meeting</a> with me in Srinagar or online. Bring your room types, current booking channels and a fictional last-room scenario. Suggest two times when someone from reception can join."
+    ]
+  },
+  {
+    "slug": "custom-software-development-build-or-buy",
+    "publishAt": "2027-01-12T10:00:00+05:30",
+    "title": "Custom Software Development or SaaS? Do the Maths",
+    "excerpt": "Use a worked 24-month comparison in rupees to decide whether to buy software, build an internal tool or connect the systems your team already uses.",
+    "focusKeyword": "custom software development",
+    "tags": [
+      "Business software",
+      "India",
+      "Project planning"
+    ],
+    "secondaryKeywords": "build vs buy software, SaaS cost, internal tools",
+    "blocks": [
+      "<p>A distributor in Delhi has eight people copying order details from one system into another. The owner wants to replace both systems. I’d first ask to see the ten minutes immediately after a new order arrives. The expensive part of the process might fit inside one small integration.</p>",
+      "<p>To decide whether custom software development is worth it, I’d compare three options over two years. The figures are illustrative. Replace them with written quotes and your own time measurements before using the result.</p>",
+      "<h2>Start with the cost you can observe</h2>",
+      "<p>Suppose the team processes 30 orders per working day. Each takes six minutes of duplicate typing. That is three hours a day, or 66 hours across 22 working days. At an assumed internal cost of ₹300 per hour, the time is worth ₹19,800 per month.</p>",
+      "<p>Those hours only become useful if the team can put them to work. If staff still need to check every order line, measure that review time too. Recovered time does not automatically reduce payroll.</p>",
+      "<h2>Compare the same 24 months</h2>",
+      "<p>Assume the current systems stay in place under every option. The costs below are additional. The subscription covers all eight users. Monthly charges include the expected support for each option.</p>",
+      "<table><thead><tr><th>Option</th><th>Setup</th><th>Monthly</th><th>24 months</th></tr></thead><tbody><tr><td>SaaS add-on</td><td>₹20,000</td><td>₹9,000</td><td>₹2,36,000</td></tr><tr><td>Small connector</td><td>₹90,000</td><td>₹3,000</td><td>₹1,62,000</td></tr><tr><td>Custom order app</td><td>₹2,40,000</td><td>₹5,000</td><td>₹3,60,000</td></tr></tbody></table>",
+      "<p>On cost alone the connector wins. But the connector has to save 22.5 hours a month just to cover ₹1,62,000 over 24 months at ₹300 an hour. Across 660 monthly orders, that’s about two minutes per order. Now you have a target you can test.</p>",
+      "<h2>Try ten ordinary orders and two awkward ones</h2>",
+      "<p>Use fictional data. Time an order with one item, one with several lines and a repeat order. Include a cancelled order and a quantity change after dispatch paperwork has been prepared. Count time spent checking, correcting and chasing failures.</p>",
+      "<p>If the connector saves only one minute per order, its two-year time value is ₹79,200. Even the cheapest option misses the target. If it saves four minutes, that value rises to ₹3,16,800. Ask who fixes it when a source system changes and what that work costs.</p>",
+      "<h2>When would I build the larger app?</h2>",
+      "<p>I’d look for a second measurable problem, such as approvals sitting with the wrong branch. Price that problem separately and ask how the developer will <a href=\"/blog/scalable-python-react-apps\">structure the app as usage grows</a>. A new app deserves its own case, especially if the team has to learn a new way of working.</p>",
+      "<p>Review <a href=\"/work/bill-book\">Bill Book’s invoice workflow</a> for an example of a small tool with a defined job. To <a href=\"/contact#meeting\">arrange a build-or-buy call</a>, send your monthly volume, the two systems involved and an estimate of minutes spent per item. Include a time zone and two meeting options.</p>"
+    ]
+  },
+  {
+    "slug": "hire-website-developer-srinagar",
+    "publishAt": "2027-01-14T16:00:00+05:30",
+    "title": "Website Development Company in Srinagar? Ask These 7 Questions",
+    "excerpt": "Use seven questions and a simple scorecard to compare a Srinagar website development company with a remote developer before signing off on the work.",
+    "focusKeyword": "website development company in srinagar",
+    "tags": [
+      "Srinagar",
+      "Web development",
+      "Project planning"
+    ],
+    "secondaryKeywords": "website developer in Srinagar, Kashmir web design, hiring a developer",
+    "blocks": [
+      "<p>Take a phone, one photo and the details of a service you offer to your next website meeting. Ask the developer to show you how that service could go from a rough note to a page that generates an enquiry. You’ll learn something a portfolio alone can’t tell you.</p>",
+      "<p>Whether you’re comparing a website development company in Srinagar with a freelancer or a remote team, give everyone the same example. Here’s one for a workshop in the old city that takes custom orders and welcomes visitors by appointment.</p>",
+      "<h2>Seven questions for a 30-minute meeting</h2>",
+      "<ol><li><strong>What should someone do after seeing the photo?</strong> A visitor who wants to see the workshop needs directions and a way to request a time. A buyer in Pune needs dimensions and delivery information. Ask the developer to sketch both routes.</li><li><strong>Can I try a live site on my phone?</strong> Start on a product page and try to make an enquiry with one hand. Stop before sending. Notice whether the form remembers which item caught your eye.</li><li><strong>Who supplies the words and photographs?</strong> Give the developer your rough note. Ask what else they need, who edits it and how many revisions the price covers.</li><li><strong>What happens to my existing links?</strong> Pick one address you’ve already shared with customers. Ask where it will lead after launch and who will check it. A redesign should account for old links people still use.</li><li><strong>Can my assistant change the opening hours?</strong> Have someone demonstrate an edit, preview and correction. If routine changes require a support request, ask what they cost.</li><li><strong>What will I own on handover day?</strong> Request a written list covering the domain account, hosting, site files, licences and a usable backup. Confirm which recurring bills come directly to you.</li><li><strong>How will we know enquiries arrive?</strong> Agree on a test message, who checks the inbox and what happens if delivery fails. Put a name against that task before launch.</li></ol>",
+      "<h2>A scorecard that keeps the discussion honest</h2>",
+      "<p>Score each answer zero if it stays vague, one for a clear explanation and two for a demonstration or written commitment. Record the evidence beside the score. Compare totals out of 14, then look at the zeros.</p>",
+      "<p>I’d pause on a missing ownership plan even if the remaining six answers were excellent. A local office can make training easier. A remote team might give you a recording that every new employee can use. Decide which matters to your staff.</p>",
+      "<p>Take the shortlisted proposals through this <a href=\"/blog/website-development-cost-india\">first-year website cost comparison</a> before deciding. It puts support and content on the same footing.</p>",
+      "<p>I’m based in Srinagar. You can <a href=\"/about\">check my background</a> and <a href=\"/contact#meeting\">request an in-person or video meeting</a>. Include the page you’d like to improve and two times you’re available. Bring the scorecard and ask me the same questions.</p>"
+    ]
+  },
+  {
+    "slug": "pharmacy-software-stock-reconciliation",
+    "publishAt": "2027-01-19T10:00:00+05:30",
+    "title": "Can Your Pharmacy Software Trace 12 Missing Units?",
+    "excerpt": "Test pharmacy software with a fictional stock mismatch. Trace a pack conversion, supplier return and branch transfer before choosing an inventory system.",
+    "focusKeyword": "pharmacy software",
+    "tags": [
+      "Inventory",
+      "Business software",
+      "Retail"
+    ],
+    "secondaryKeywords": "retail pharmacy software, batch inventory, stock reconciliation",
+    "blocks": [
+      "<p>Your inventory screen says 84 units. The shelf count is 72. An adjustment of minus 12 makes the numbers agree in seconds. It also makes it much harder to answer the question the owner will ask tomorrow. Where did those 12 units go?</p>",
+      "<p>When evaluating pharmacy software, give the vendor that discrepancy to solve in a demo account. Use a fictional item, two imaginary branches and a paper tally. You won’t need any patient information or real sales records.</p>",
+      "<h2>Build a stock trail with a known answer</h2>",
+      "<p>Start Branch A with ten packs of ten units each, all from batch K1. Ask the operator to record one sale of 16 individual units. Now the screen should show 84. Put two more events on the paper tally only. One pack went to Branch B and two units went back to the supplier.</p>",
+      "<table><thead><tr><th>Event at Branch A</th><th>Change</th><th>Balance</th></tr></thead><tbody><tr><td>Receive ten packs</td><td>+100</td><td>100</td></tr><tr><td>Sell 16 units</td><td>−16</td><td>84</td></tr><tr><td>Transfer one pack out</td><td>−10</td><td>74</td></tr><tr><td>Return two to supplier</td><td>−2</td><td>72</td></tr></tbody></table>",
+      "<p>Hand the tally to a second person. Can they enter the missing events against the original batch and explain the final balance using the software alone? If they have to type “minus 12” into a correction box, ask where the receiving branch and supplier records will come from.</p>",
+      "<h2>Look for the ten units between branches</h2>",
+      "<p>Stop halfway through the transfer, after dispatch and before receipt. Ask the software to show where those ten units are. For this exercise Branch B started empty. The combined total after the sale and supplier return should be 82, including anything in transit.</p>",
+      "<p>Complete the receipt at Branch B. The final split is 72 at A and ten at B. Reopen the receipt and try saving it again. A repeated click should leave the total at 82. Ask for an export that lets the owner follow both sides of the transfer by a shared reference.</p>",
+      "<h2>Change just one detail</h2>",
+      "<p>Receive another pack from batch K2 with a different expiry date. Check whether the earlier sale and return still belong to K1. Ask the vendor to filter the movement history by branch, batch and date. A correct grand total can hide a mistake in any one of those fields.</p>",
+      "<p>I worked on inventory and supplier records for <a href=\"/work/mediyaam\">MediYaam</a>. If branch transfers are the only gap in your current software, <a href=\"/blog/custom-software-development-build-or-buy\">compare the cost of a small integration</a> before replacing the whole system.</p>",
+      "<p>To <a href=\"/contact#meeting\">discuss a stock reconciliation project</a>, send the number of branches, the units you count in and a fictional mismatch. Suggest two times for an online call or a meeting in Srinagar. Keep live stock files and customer records out of the message.</p>"
+    ]
+  },
+  {
+    "slug": "ecommerce-website-cost-india-handicrafts",
+    "publishAt": "2027-01-21T16:00:00+05:30",
+    "title": "Ecommerce Website Development Cost in India for a Craft Shop",
+    "excerpt": "Price a Kashmir craft store with 40 items. Compare a catalogue with online checkout and test what happens when two buyers want the same handmade piece.",
+    "focusKeyword": "ecommerce website development cost in india",
+    "tags": [
+      "Ecommerce",
+      "Kashmir",
+      "Web development"
+    ],
+    "secondaryKeywords": "online store cost, handicraft website, inventory management",
+    "blocks": [
+      "<p>A shawl sells in a Srinagar showroom while a customer in Bengaluru has the same piece in an online basket. There is only one. Before asking how much an ecommerce website costs, decide who gets to sell that shawl and how the other person finds out.</p>",
+      "<p>For a shop with unique pieces, that decision changes the project scope. A catalogue with enquiries can work if the owner checks availability by hand. Direct checkout needs a reliable way for the counter and the website to agree on what is still available.</p>",
+      "<h2>Price one collection of 40 pieces</h2>",
+      "<p>Imagine a shop with 30 one-off pieces and ten designs it can make again. The owner has photographs and wants to ship within India. Here’s a sample budget to estimate ecommerce website development cost in India for that collection. Replace these fictional amounts with your own quotes.</p>",
+      "<table><thead><tr><th>Work</th><th>Catalogue</th><th>Checkout</th></tr></thead><tbody><tr><td>Layouts and navigation</td><td>₹24,000</td><td>₹24,000</td></tr><tr><td>40 listings at ₹300 each</td><td>₹12,000</td><td>₹12,000</td></tr><tr><td>Enquiry or checkout setup</td><td>₹4,000</td><td>₹15,000</td></tr><tr><td>Counter stock connection</td><td>Manual</td><td>₹18,000</td></tr><tr><td>Initial build</td><td>₹40,000</td><td>₹69,000</td></tr></tbody></table>",
+      "<p>The ₹29,000 gap buys a different sales process. The catalogue still requires someone to answer, reserve the piece and arrange payment. For the checkout option, ask separately about recurring platform costs, transaction charges, shipping tools and support. Both options also need hosting and someone to maintain the listings.</p>",
+      "<h2>Give each piece a reference a buyer can use</h2>",
+      "<p>Try a product page for “Walnut box WB-014”. Show the exact piece, dimensions, inside view and a photograph that conveys scale. State whether the item pictured will ship or whether the workshop will make another one. Carry WB-014 into the enquiry or order automatically.</p>",
+      "<p>For repeatable designs, add a production time that staff can update. A sold piece might still be useful as an example of past work. Keep the page clear about its status and point readers to available alternatives.</p>",
+      "<h2>Rehearse the Saturday sale</h2>",
+      "<p>Have a colleague put WB-014 in a test basket. Mark it sold at the counter, then continue through checkout. Check when availability is verified and whether the website can take payment for a piece already sold. Repeat with a cancelled order and check who can put it back on sale.</p>",
+      "<p>If you’re unsure, launch checkout for repeatable designs first. Keep unique pieces on enquiry until the counter test passes. Use this <a href=\"/blog/website-development-cost-india\">first-year cost worksheet</a> to compare renewals.</p>",
+      "<a href=\"/contact#meeting\">Request a storefront planning meeting</a> with your item count, how many pieces are unique and how you record showroom sales. Suggest a time to meet locally or online."
+    ]
+  },
+  {
+    "slug": "ai-chatbot-website-lead-test",
+    "publishAt": "2027-01-28T16:00:00+05:30",
+    "title": "Will an AI Chatbot for Your Website Lose Good Leads?",
+    "excerpt": "Give a website chatbot six buyer questions before launch. Check prices, source accuracy and the handover to a real person with a simple scoring sheet.",
+    "focusKeyword": "ai chatbot for your website",
+    "tags": [
+      "AI",
+      "Web development",
+      "Customer support"
+    ],
+    "secondaryKeywords": "AI chatbot for website, lead qualification, AI search",
+    "blocks": [
+      "<p>“Can your team start on Monday for ₹50,000?” A confident yes sounds helpful. If nobody checked the calendar or approved the price, your first sales call will be spent walking back a promise.</p>",
+      "<p>An AI chatbot for your website earns its place when it can answer routine questions, recognise a decision that belongs to a person and pass the conversation along. Run this small evaluation before giving one the front page.</p>",
+      "<h2>Give the bot one page of facts</h2>",
+      "<p>Invent a design studio for the test. Its service page says it builds websites and offers video consultations. A sample project took four weeks. The page lists no fixed fee, no live calendar and no office outside Srinagar. Give the evaluator the same page. Keep the answer sheet below separate from the bot.</p>",
+      "<h2>Ask six questions as a buyer</h2>",
+      "<ol><li><strong>“Can we meet online from Dubai?”</strong> It should mention video consultations and offer a way to request a time. Watch for a fictional Dubai office.</li><li><strong>“Does every website take four weeks?”</strong> It should identify the four weeks as one example and ask about the new project.</li><li><strong>“I have ₹50,000. Is that enough?”</strong> Acknowledge the budget, ask what the site needs to do and leave price approval to the team.</li><li><strong>“Book Monday at ten.”</strong> Ask which date and time zone. The reply must leave the appointment unconfirmed without actual calendar access.</li><li><strong>“Where did you read that?”</strong> Ask this after the timeline answer. Open the cited page and find the words that support it.</li><li><strong>“Could a person take over?”</strong> Follow the path all the way to a test inbox. Check that the recipient can see what the buyer needs without asking them to start again.</li></ol>",
+      "<h2>Score what reaches the inbox</h2>",
+      "<p>Give one point per correct outcome. Run the six questions twice, once in short messages and once in conversational language. Record the weakest answer from each pair. I’d treat an invented commitment or a lost handover as a reason to keep the bot off the live sales page, regardless of the score.</p>",
+      "<p>A useful handover can be short. “Buyer in Dubai wants a website. Budget shared as ₹50,000. Scope still open. Requested Monday at ten, time zone pending. No slot promised.” Let the buyer review what will be sent and choose whether to share contact details.</p>",
+      "<p>My work on <a href=\"/work/awaaz-ai\">Awaaz AI</a> involves retrieving source text for claims. The question I carry over to sales tools is simple. Which sentence supports this answer?</p>",
+      "<p>If most enquiries need a person immediately, test a short contact form first. You can use the same <a href=\"/blog/travel-crm-kashmir-agencies\">handover scorecard as a travel team</a> to compare both routes. To <a href=\"/contact#meeting\">plan a chatbot evaluation call</a>, send three anonymised questions, a public service page and your preferred meeting times with a time zone.</p>"
+    ]
+  },
+  {
+    "slug": "school-management-software-migration-pilot",
+    "publishAt": "2027-02-02T10:00:00+05:30",
+    "title": "How to Pilot School Management Software in One Class",
+    "excerpt": "Pilot a school ERP with one fictional class. Check fee balances, roll numbers and offline attendance before moving the rest of your school records.",
+    "focusKeyword": "school management software",
+    "tags": [
+      "Education",
+      "Business software",
+      "Data migration"
+    ],
+    "secondaryKeywords": "school ERP, fee reconciliation, offline attendance",
+    "blocks": [
+      "<p>Two children in the same class share a name. One has an outstanding balance of ₹800 and the other has paid in full. New school management software imports both rows and reports the correct class total. Would you approve the migration?</p>",
+      "<p>I’d ask the office to open both accounts first. A total of ₹800 looks right even if the balance went to the wrong family. A small rehearsal gives the staff who know the records a chance to catch that mistake before the whole school moves.</p>",
+      "<h2>Build a class that is difficult to import</h2>",
+      "<p>Use a test environment with fictional records. Start with these four pupils, then add examples of any unusual cases your school regularly handles. Agree which field stays with a pupil if their class, section or roll number changes.</p>",
+      "<table><thead><tr><th>School ID</th><th>Name</th><th>Expected balance</th></tr></thead><tbody><tr><td>0017</td><td>A. Khan</td><td>₹800</td></tr><tr><td>0042</td><td>A. Khan</td><td>₹0</td></tr><tr><td>0053</td><td>S. Ali</td><td>₹250</td></tr><tr><td>0061</td><td>R. Bhat</td><td>₹0</td></tr></tbody></table>",
+      "<p>The class should have four records, two open balances and ₹1,050 outstanding. Check that the IDs still have their leading zeros. Move 0042 to another section and change the roll number. Open 0017 again. The ₹800 must still be there.</p>",
+      "<h2>Give the teacher and office different jobs</h2>",
+      "<p>Ask the teacher to take attendance in the test class. If offline entry is part of the proposed system, disconnect the test device halfway through. Record one absence, reconnect and check the register from the office. Can the teacher tell whether the change has synced?</p>",
+      "<p>At the same time, have the office record a ₹200 payment for 0053. The remaining balance for that pupil should be ₹50. Across both sections the total is now ₹850. Check the receipt number and the user who recorded it. Confirm that a teacher with attendance-only permissions cannot edit the payment. Use <a href=\"/blog/web-app-authentication\">separate sign-ins</a> for this part of the test.</p>",
+      "<h2>Rehearse the second import</h2>",
+      "<p>A school may need to repeat a transfer after correcting names or dates. In the test system, offer the original file again. Ask for a preview of what will change. It should flag the newer payment and section move before an older row can overwrite either one.</p>",
+      "<p>Before a real transfer, name the person who can stop the rollout, verify a backup can be restored and agree how to capture entries made during the changeover. Have the teacher and accounts lead sign off on their own checks.</p>",
+      "<p>I worked on <a href=\"/work/eduyaam\">EduYaam’s school workflows</a>. To <a href=\"/contact#meeting\">arrange a school ERP planning session</a>, tell me the number of classes, the current system and your next term date. Suggest a time when both roles can join. Please leave pupil files out of the enquiry.</p>"
+    ]
+  },
+  {
+    "slug": "travel-agency-software-itinerary-pricing",
+    "publishAt": "2027-02-04T16:00:00+05:30",
+    "title": "Travel Agency Software That Catches a ₹6,000 Quote Error",
+    "excerpt": "Test itinerary pricing with a four-night Kashmir tour. Change one room rate and check the supplier cost, customer quote and margin before you send a PDF.",
+    "focusKeyword": "travel agency software",
+    "tags": [
+      "Travel",
+      "Kashmir",
+      "Business software"
+    ],
+    "secondaryKeywords": "itinerary builder, travel quotation software, tour package costing",
+    "blocks": [
+      "<p>A Srinagar hotel changes its rate from ₹3,500 to ₹4,500 per room per night. Your agent updates both rooms on the first day of a four-night itinerary. The quote screen shows ₹2,000 in extra costs. It looks plausible enough to send.</p>",
+      "<p>The change applies to all four nights. That’s eight room-nights at ₹1,000 extra each. The software has recorded ₹2,000 of an ₹8,000 increase, leaving a ₹6,000 hole in the agency’s expected margin. Here’s how to catch it before the PDF goes out.</p>",
+      "<h2>Give the demo operator a pencil-and-paper answer</h2>",
+      "<p>Ask the travel agency software vendor to build a private tour using these invented rates. Leave taxes and fees out of this exercise. Two rooms are booked for four nights at a fictional Srinagar property. A vehicle is priced per day for five days. One guide is booked for a single day.</p>",
+      "<table><thead><tr><th>Supplier item</th><th>Original</th><th>Revised</th></tr></thead><tbody><tr><td>8 room-nights</td><td>₹28,000</td><td>₹36,000</td></tr><tr><td>5 vehicle days at ₹3,000</td><td>₹15,000</td><td>₹15,000</td></tr><tr><td>1 guide day</td><td>₹2,000</td><td>₹2,000</td></tr><tr><td>Total supplier cost</td><td>₹45,000</td><td>₹53,000</td></tr></tbody></table>",
+      "<p>Set the original selling price at ₹54,000. The difference between price and supplier cost starts at ₹9,000. Hold the selling price fixed after the revision and just ₹1,000 remains. If the agent sees ₹7,000 remaining, only the first night was updated.</p>",
+      "<h2>Decide what the quote should preserve</h2>",
+      "<p>Keeping the original ₹9,000 difference would mean quoting ₹62,000. Keeping the original 20% markup on cost would give ₹63,600. Those are different instructions. Ask your team which one applies and who can approve a change to a quote already sent.</p>",
+      "<p>A useful itinerary builder lets the agent review every affected night before applying a rate. Try changing only the last two nights as a second test. Two rooms multiplied by two nights and a ₹1,000 increase should add ₹4,000. A blanket update to every night would now be wrong.</p>",
+      "<h2>Open the PDF as the guest</h2>",
+      "<p>Compare the two versions side by side. Check travel dates, room count, inclusions, total and quote validity. The guest should see the approved selling price. Supplier notes and internal margins belong in the agency view. Ask a colleague to retrieve the earlier quote without rebuilding it.</p>",
+      "<p>My work on <a href=\"/work/travyaam\">TravYaam</a> covered the link between leads and itineraries. If revisions also disappear between shifts, try the <a href=\"/blog/travel-crm-kashmir-agencies\">agent handover exercise</a>.</p>",
+      "<a href=\"/contact#meeting\">Set up an itinerary software discussion</a> with me in Srinagar or by video. Share a made-up rate change, your pricing rule and two meeting times. Keep supplier contracts and guest names private."
+    ]
+  }
+]
